@@ -3,6 +3,8 @@
 const stage=document.querySelector('.stage'), canvas=stage.querySelector('.landscape')
 const bayLabel=canvas.getAttribute('aria-label')
 const walker=stage.querySelector('.walker'),person=walker.querySelector('.photographer')
+const tower=stage.querySelector('.campanile'),bells=stage.querySelector('.bells')
+const lateLine=walker.querySelector('.late')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const {min,max,abs,floor,round,sin,cos,sqrt}=Math
 function draw(target=canvas){
@@ -146,6 +148,7 @@ function draw(target=canvas){
  if(night||paris)for(let i=0;i<w*.3;i+=5)point(i,deck-1,25)
  // Facades of campus buildings stepped up the hillside.
  const towerX=round(w*(mobile?.851:.93))
+ if(!storm)tower.hidden=paris
  function hall(x,y,width){
    block(x,y,width,25,19);block(x,y,width-5,25,18)
    block(x-1,y-2,width+2,3,12)
@@ -207,7 +210,15 @@ function draw(target=canvas){
  }
  function campanile(){
  // Sather Tower. The green roof and four open arches sit above the clock.
- const cap=floorY-(mobile?96:94),tx=towerX
+ const cap=mode==='wiki'?max(2,floorY-114):floorY-(mobile?96:94),tx=towerX
+ if(!storm){
+   // The roof, belfry and clock stay clickable as the skyline resizes.
+   const height=(mode==='wiki'?42:52)*rect.height/h
+   tower.style.left=rect.left-track.left+(tx+.5)*rect.width/w+'px'
+   tower.style.top=rect.top-track.top+cap*rect.height/h+height/2+'px'
+   tower.style.width=18*rect.width/w+'px'
+   tower.style.height=height+'px'
+ }
  block(tx,cap,1,7,13)
  for(let j=0;j<14;j++){
    const dx=floor((j+1)/2.4)
@@ -316,7 +327,7 @@ function draw(target=canvas){
    leaves(x+34,y+23,5,8,9,10)
    leaves(x+45,y+19,7,8,9,10)
  }
- newsroom(min(towerX-65,w-(mobile?100:116)),floorY-(mobile?44:40))
+ newsroom(min(towerX-65,w-(mode==='wiki'?138:mobile?100:116)),floorY-(mobile?44:40))
  for(let i=0;i<10;i++)pine(round(i%2?w-random()*w*.14:random()*w*.06),floorY,round(18+random()*15))
  pine(w-4,floorY,48);pine(w-15,floorY,36);pine(1,floorY,38)
  for(let i=0;i<w;i+=5){
@@ -359,6 +370,29 @@ let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
 const tapGap=350
 let taps=0,tapTimer,lastLensTap=-Infinity,playing=false
 let entry,middle,seat,turns,cell
+// Durations in milliseconds and frame numbers in chair.png. A negative
+// index uses the seated camera pose from the walking sheet.
+const lounge=[
+ [1200,-1],
+ // Unfold the Daily Cal and turn the page.
+ [150,0],[1250,1],[800,2],[140,3],[130,4],[1350,1],[160,0],[600,-1],
+ // Alternate feet, then settle.
+ [140,5],[140,6],[180,7],[140,6],[140,5],[180,-1],[160,8],[180,9],[160,8],[600,-1],
+ // Check the phone and scroll.
+ [180,10],[900,11],[210,12],[450,11],[300,13],[600,11],[210,12],[580,11],[180,10],[850,-1],
+ // Nod off, breathe and wake up.
+ [700,14],[700,15],[760,16],[800,17],[630,14],[690,15],[750,16],[820,17],[450,14]
+]
+const idlePeriod=lounge.reduce((total,[ms])=>total+ms,0)
+let idleDelay=0
+function loungeFrame(){
+ let time=elapsed%idlePeriod
+ for(const [ms,frame] of lounge){
+   if(time<ms){idleDelay=ms-time;return frame}
+   time-=ms
+ }
+ return -1
+}
 const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:2500,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
 timing.flight=11400
@@ -386,7 +420,28 @@ function pose(){
    case 'lower':frame=t<.58?9:8;break
    case 'leave':x=middle+(seat-middle)*t;frame=floor(t*32)%8;break
    case 'sit':x=seat;frame=12;break
-   case 'seated':x=seat;frame=suited?27:13;person.classList.toggle('special',suited);break
+   case 'seated':{
+     x=seat
+     const idle=suited||reduce.matches?-1:loungeFrame()
+     frame=suited?27:idle<0?13:idle
+     person.classList.toggle('special',suited)
+     person.classList.toggle('lounging',idle>=0)
+     break
+   }
+   case 'late':{
+     const seconds=max(0,bells.currentTime-12)
+     const jump=reduce.matches?1:min(1,seconds/.65)
+     const run=reduce.matches?0:max(0,(seconds-3.3)/1.7)
+     const landing=seat-cell*.82*jump
+     x=landing+(entry-landing)*run
+     const lift=round(cell*1.45*jump*(1-jump))
+     walker.style.bottom=lift+'px'
+     lateLine.hidden=seconds<.17||seconds>=3.3
+     person.classList.toggle('lounging',!run)
+     person.classList.toggle('special',!!run)
+     frame=run?18+floor(run*32)%8:jump<1?18:19
+     break
+   }
    case 'chase':case 'flight':[x,frame]=encounter.pose(phase,elapsed,reduce.matches);break
    case 'rap':[x,frame]=show.pose(reduce.matches,seat,middle);break
    case 'cartwheel':x=seat+(entry-seat)*t;frame=15+floor(t*turns*16)%16;break
@@ -435,9 +490,34 @@ function syncCheer(running){
    if(phase!=='cartwheel')cheer.currentTime=0
  }
 }
+// The clock is the recording itself. Buffering and pauses must also hold
+// the jump and dialogue. Let the remaining bells ring after Hayes exits.
+let ringing=false
+function endBells(){
+ ringing=false
+ tower.setAttribute('aria-pressed','false')
+ bells.pause()
+ bells.currentTime=0
+}
+function cancelBells(){
+ endBells()
+ if(phase==='late')start('seated')
+}
+tower.onclick=()=>{
+ if(ringing)return cancelBells()
+ clearTimeout(tapTimer)
+ taps=0
+ lastLensTap=-Infinity
+ if(paused||reduce.matches||['gone','chase','cartwheel','flight','rap'].includes(phase))start('seated')
+ ringing=true
+ tower.setAttribute('aria-pressed','true')
+ tick()
+}
+bells.addEventListener('ended',cancelBells)
+bells.addEventListener('error',cancelBells)
 function label(){
  const action=phase==='seated'?'Start the Oski chase or double-click for cartwheels':phase==='rap'?(paused?'Resume song':'Pause song'):
-   phase==='flight'||phase==='chase'?(paused?'Resume animation':'Pause animation'):
+   phase==='flight'||phase==='chase'||phase==='late'?(paused?'Resume animation':'Pause animation'):
    reduce.matches?'Sit in the lounge chair':
    paused?'Resume animation':'Pause animation'
  person.setAttribute('aria-label',person.title=action)
@@ -450,11 +530,13 @@ function setPhase(next){
  if(phase==='rap'){playing=false;show.reset()}
  if(phase==='chase'||phase==='flight')encounter.reset()
  if(next!=='seated')suited=false
- person.classList.remove('special')
+ person.classList.remove('special','lounging')
+ walker.style.bottom=''
+ lateLine.hidden=true
  phase=walker.dataset.phase=next
  if(next!=='cartwheel')syncCheer(false)
  walker.hidden=phase==='gone'
- chair.hidden=!['cartwheel','gone','rap'].includes(phase)
+ chair.hidden=!['cartwheel','gone','rap','late'].includes(phase)
  chair.disabled=phase!=='gone'&&phase!=='rap'
  if(phase==='snap')clickShutter()
  if(phase==='gone'&&document.activeElement===person)chair.focus({preventScroll:true})
@@ -464,6 +546,32 @@ function setPhase(next){
 function tick(){
  clearTimeout(timer)
  const inView=!paused&&!document.hidden&&!dialog.open&&visible&&!document.documentElement.matches('.opening,.gravity-on,.bios-on')
+ if(ringing){
+   if(!inView)bells.pause()
+   else if(bells.paused&&!bells.ended)bells.play().catch(error=>{
+     if(error.name!=='AbortError')cancelBells()
+   })
+   if(inView&&bells.currentTime>=12&&phase==='seated')setPhase('late')
+   if(phase==='late'){
+     if(!inView)return
+     if(bells.currentTime>=17){setPhase('gone');return}
+     pose()
+     timer=setTimeout(tick,32)
+     return
+   }
+ }
+ if(phase==='seated'){
+   if(!inView){last=0;return}
+   const now=performance.now()
+   elapsed=(elapsed+(last?now-last:0))%idlePeriod
+   last=now
+   pose()
+   const delay=reduce.matches||suited?Infinity:idleDelay
+   const cue=ringing?max(16,(12-bells.currentTime)*1000):Infinity
+   const next=min(delay,cue)
+   if(Number.isFinite(next))timer=setTimeout(tick,next)
+   return
+ }
  if(phase==='rap'){
    // A stalled audio stream holds its exact pose and lyric.
    if(playing!==inView){
@@ -493,10 +601,12 @@ function tick(){
    if(phase==='flight'){suited=true;setPhase('seated')}
    else setPhase(phase==='cartwheel'||phase==='chase'?'gone':sequence[sequence.indexOf(phase)+1])
  }else pose()
+ if(phase==='seated'){last=0;return tick()}
  if(timing[phase])timer=setTimeout(tick,special||phase==='cartwheel'?32:40)
  else last=0
 }
 function start(next){
+ if(ringing)endBells()
  elapsed=last=0
  paused=false
  setPhase(next)
@@ -524,6 +634,7 @@ function tapSeat(){
  taps++
  if(taps===5){
    taps=0
+   if(ringing)endBells()
    stopPreview()
    document.documentElement.classList.add('bios-on')
    window.runHayesBios()
@@ -546,19 +657,21 @@ for(const track of walker.querySelectorAll('audio')){
  track.addEventListener('ended',()=>{if(phase==='rap'&&track===song)start(reduce.matches?'seated':'leave')})
 }
 window.addEventListener('pagehide',()=>{
+ if(ringing)cancelBells()
  lastLensTap=-Infinity
  clearTimeout(tapTimer)
  taps=0
  if(['rap','chase','flight'].includes(phase))start('seated')
 })
 document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&ringing&&!dialog.open)cancelBells()
  if(event.key==='Escape'&&['rap','chase','flight'].includes(phase)&&!dialog.open)start('seated')
 })
 person.disabled=false
 person.onclick=()=>{
  lastLensTap=-Infinity
  if(phase==='seated')tapSeat()
- else if(reduce.matches&&!['rap','chase','flight'].includes(phase))start('seated')
+ else if(reduce.matches&&!['rap','chase','flight','late'].includes(phase))start('seated')
  else{paused=!paused;label();tick()}
 }
 const restart=()=>start(reduce.matches?'speech':'walk')
