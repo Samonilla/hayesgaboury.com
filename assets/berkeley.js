@@ -267,7 +267,7 @@ function measure(){
  middle=bounds.width/2
  seat=bounds.width+bounds.left-cell*.62
  turns=max(3,round((seat-entry)/(1.38*cell)))
- timing.cartwheel=turns*640
+ timing.cartwheel=min(5900,turns*640)
  chair.style.left=round(seat)+'px'
 }
 function pose(){
@@ -310,6 +310,22 @@ function clickShutter(){
 }
 document.addEventListener('pointerdown',unlock,{once:true,passive:true})
 document.addEventListener('keydown',unlock,{once:true})
+// The seated button is the playback gesture. Share the animation's pause state
+// so that leaving the page, opening a gallery or finishing the exit stops audio.
+const cheer=new Audio('assets/cartwheel.mp3')
+let cheering=false
+function syncCheer(running){
+ const play=running&&phase==='cartwheel'
+ if(cheering===play)return
+ cheering=play
+ if(play){
+   cheer.currentTime=elapsed/1000
+   cheer.play().catch(()=>{})
+ }else{
+   cheer.pause()
+   if(phase!=='cartwheel')cheer.currentTime=0
+ }
+}
 function label(){
  const action=phase==='seated'?'Do cartwheels':reduce.matches?'Sit in the lounge chair':
    paused?'Resume animation':'Pause animation'
@@ -318,6 +334,7 @@ function label(){
 }
 function setPhase(next){
  phase=walker.dataset.phase=next
+ if(next!=='cartwheel')syncCheer(false)
  walker.hidden=phase==='gone'
  chair.hidden=phase!=='cartwheel'&&phase!=='gone'
  chair.disabled=phase!=='gone'
@@ -328,7 +345,9 @@ function setPhase(next){
 }
 function tick(){
  clearTimeout(timer)
- if(paused||document.hidden||dialog.open||!visible||reduce.matches||!timing[phase]){last=0;return}
+ const running=!paused&&!document.hidden&&!dialog.open&&visible&&!reduce.matches&&!!timing[phase]
+ syncCheer(running)
+ if(!running){last=0;return}
  const now=performance.now()
  elapsed+=last?min(110,now-last):0
  last=now
