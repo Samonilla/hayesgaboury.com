@@ -1,19 +1,19 @@
 // A low-resolution view across Berkeley. Draw at the pixel grid, without blurring the tiles.
 ;(()=>{
 const stage=document.querySelector('.stage'), canvas=stage.querySelector('.landscape')
-const scene=canvas.getContext('2d')
 const bayLabel=canvas.getAttribute('aria-label')
 const walker=stage.querySelector('.walker'),person=walker.querySelector('.photographer')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const {min,max,abs,floor,round,sin,cos,sqrt}=Math
-function draw(){
- const mode=document.documentElement.dataset.mode,night=mode==='dark'
+function draw(target=canvas){
+ const storm=target!==canvas,scene=target.getContext('2d')
+ const mode=document.documentElement.dataset.mode,night=storm||mode==='dark'
  const paris=document.documentElement.dataset.show==='jamais'
- canvas.setAttribute('aria-label',paris?'The Eiffel Tower at sunset above the bay in pixel art':bayLabel)
+ if(!storm)canvas.setAttribute('aria-label',paris?'The Eiffel Tower at sunset above the bay in pixel art':bayLabel)
  const rect=canvas.getBoundingClientRect()
  const mobile=rect.width<=760
  const unit=mode==='wiki'?min(1.55,max(1.12,rect.width/520)):mobile?2:max(2.3,min(3.25,rect.width/490))
- const w=canvas.width=ceil(rect.width/unit),h=canvas.height=ceil(rect.height/unit)
+ const w=target.width=ceil(rect.width/unit),h=target.height=ceil(rect.height/unit)
  function ceil(n){return Math.ceil(n)}
  const track=stage.querySelector('.street').getBoundingClientRect()
  const floorY=round((track.bottom-rect.top)/rect.height*h)
@@ -28,7 +28,7 @@ function draw(){
   '#98aa95','#809681','#557566','#8C886B','#746b52','#554d38','#342005','#1E1702',
   '#fff6d9','#dfd9b7','#bbb9a1','#87836d','#88b687','#477353','#047C58','#46a87e','#aece8f','#fff3bb'
  ]
- if(mode==='wiki')palette.splice(0,3,'#fff','#f1f4f6','#fafbfc')
+ if(mode==='wiki'&&!storm)palette.splice(0,3,'#fff','#f1f4f6','#fafbfc')
  if(paris)palette.splice(0,26,
    '#e4c5df','#e7a8bd','#ffe7cc','#ee8a77','#fa9a65','#bb6379','#a95170','#854065',
    '#a45468','#733e61','#473454','#9c5271','#733e60','#412743','#281c38','#26132c',
@@ -79,7 +79,13 @@ function draw(){
      block(sunX+dx,sy+dy,n,1,dy<0?2:4)
    }
  }
- if(night&&!paris){
+ if(storm){
+   const shades=['#090e26','#121c38','#202e4e','#2e425c','#455774','#687994']
+   for(let j=0;j<horizon;j++){
+     scene.fillStyle=shades[floor(j/horizon*shades.length)]
+     scene.fillRect(0,j,w,1)
+   }
+ }else if(night&&!paris){
    for(let i=0;i<w*h/495;i++){
      const x=floor(random()*w),y=floor(random()*(floorY-20))
      if(x>w*.04&&x<w*.54&&y>10&&y<floorY-45)continue
@@ -337,12 +343,15 @@ function draw(){
 const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
 const show=createPerformance(walker)
+const encounter=createEncounters(stage,draw,launch)
+let suited=false
 let song=show.song
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
 let taps=0,tapTimer,playing=false
 let entry,middle,seat,turns,cell
 const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:2500,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
+timing.flight=11400
 function measure(){
  const bounds=track.getBoundingClientRect()
  cell=person.offsetWidth||chair.offsetWidth
@@ -353,6 +362,7 @@ function measure(){
  seat=bounds.width+margin-cell*.62
  turns=max(3,round((seat-entry)/(1.38*cell)))
  timing.cartwheel=min(5900,turns*640)
+ timing.chase=encounter.measure({entry,middle,seat,cell})
  chair.style.left=round(seat)+'px'
 }
 function pose(){
@@ -366,7 +376,8 @@ function pose(){
    case 'lower':frame=t<.58?9:8;break
    case 'leave':x=middle+(seat-middle)*t;frame=floor(t*32)%8;break
    case 'sit':x=seat;frame=12;break
-   case 'seated':x=seat;frame=13;break
+   case 'seated':x=seat;frame=suited?27:13;person.classList.toggle('special',suited);break
+   case 'chase':case 'flight':[x,frame]=encounter.pose(phase,elapsed,reduce.matches);break
    case 'rap':[x,frame]=show.pose(reduce.matches,seat,middle);break
    case 'cartwheel':x=seat+(entry-seat)*t;frame=15+floor(t*turns*16)%16;break
    case 'gone':return
@@ -413,7 +424,8 @@ function syncCheer(running){
  }
 }
 function label(){
- const action=phase==='seated'?'Do cartwheels':phase==='rap'?(paused?'Resume song':'Pause song'):
+ const action=phase==='seated'?'Do cartwheels or double-click for an Oski chase':phase==='rap'?(paused?'Resume song':'Pause song'):
+   phase==='flight'||phase==='chase'?(paused?'Resume animation':'Pause animation'):
    reduce.matches?'Sit in the lounge chair':
    paused?'Resume animation':'Pause animation'
  person.setAttribute('aria-label',person.title=action)
@@ -424,6 +436,9 @@ function setPhase(next){
  clearTimeout(tapTimer)
  taps=0
  if(phase==='rap'){playing=false;show.reset()}
+ if(phase==='chase'||phase==='flight')encounter.reset()
+ if(next!=='seated')suited=false
+ person.classList.remove('special')
  phase=walker.dataset.phase=next
  if(next!=='cartwheel')syncCheer(false)
  walker.hidden=phase==='gone'
@@ -452,17 +467,21 @@ function tick(){
    if(playing)timer=setTimeout(tick,32)
    return
  }
- const running=inView&&!reduce.matches&&!!timing[phase]
+ const special=phase==='flight'||phase==='chase'
+ const running=inView&&(special||!reduce.matches)&&!!timing[phase]
+ if(phase==='flight')encounter.sound(running,elapsed)
  syncCheer(running)
  if(!running){last=0;return}
  const now=performance.now()
  elapsed+=last?min(110,now-last):0
  last=now
+ if(phase==='flight')elapsed=encounter.clock(elapsed)
  if(elapsed>=timing[phase]){
    elapsed-=timing[phase]
-   setPhase(phase==='cartwheel'?'gone':sequence[sequence.indexOf(phase)+1])
+   if(phase==='flight'){suited=true;setPhase('seated')}
+   else setPhase(phase==='cartwheel'||phase==='chase'?'gone':sequence[sequence.indexOf(phase)+1])
  }else pose()
- if(timing[phase])timer=setTimeout(tick,phase==='cartwheel'?32:40)
+ if(timing[phase])timer=setTimeout(tick,special||phase==='cartwheel'?32:40)
  else last=0
 }
 function start(next){
@@ -477,6 +496,11 @@ function perform(french){
  song=show.select(french)
  start('rap')
 }
+function launch(){
+ if(phase==='flight'){start('seated');return}
+ encounter.depart(phase==='gone'?entry:parseFloat(walker.style.left),phase==='seated'&&suited)
+ start('flight')
+}
 function tapSeat(){
  clearTimeout(tapTimer)
  taps++
@@ -489,6 +513,7 @@ function tapSeat(){
  }
  tapTimer=setTimeout(()=>{
    if(taps===3)perform(false)
+   else if(taps===2)start('chase')
    else start(reduce.matches?'gone':'cartwheel')
  },350)
 }
@@ -498,15 +523,15 @@ for(const track of walker.querySelectorAll('audio')){
 window.addEventListener('pagehide',()=>{
  clearTimeout(tapTimer)
  taps=0
- if(phase==='rap')start('seated')
+ if(['rap','chase','flight'].includes(phase))start('seated')
 })
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&phase==='rap'&&!dialog.open)start('seated')
+ if(event.key==='Escape'&&['rap','chase','flight'].includes(phase)&&!dialog.open)start('seated')
 })
 person.disabled=false
 person.onclick=()=>{
  if(phase==='seated')tapSeat()
- else if(reduce.matches&&phase!=='rap')start('seated')
+ else if(reduce.matches&&!['rap','chase','flight'].includes(phase))start('seated')
  else{paused=!paused;label();tick()}
 }
 const restart=()=>start(reduce.matches?'speech':'walk')

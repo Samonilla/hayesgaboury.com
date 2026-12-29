@@ -1,6 +1,6 @@
 // Orthographic pixel renderer. Each group has an axial position, radius and material.
 // Project onto the tilted lens axis and sample its barrel and glass in whole pixels.
-;(()=>{
+function createLens(onClick){
 const host=document.querySelector('.instrument')
 const view=host.querySelector('.model'), canvas=view.querySelector('canvas')
 const ctx=canvas.getContext('2d')
@@ -91,17 +91,47 @@ function barrel(kind,u,t,r,depth,dither,spin){
  }
  return tone
 }
-function render(amount,spin){
- const pal=document.documentElement.dataset.mode==='dark'?night:day
+// Retelescope the same barrel sections into the canopy, deck, rim and emitter.
+// Each entry gives the new end coordinate and the radius for that section.
+const hull=[[-47,9],[-45,15],[-41,21],[-36,26],[-28,31],[-18,35],[-15,39],[-11,41],
+ [-8,47],[-5,55],[-2,63],[1,72],[4,80],[7,87],[16,89],[19,86],[22,77],[25,61],[28,41],[32,23]]
+const chrome=shades('060d20 101c3d 20375c 386181 5c95a1 8fc5c5 c8e4d9 e8ffed ffffff 073154 084567 086a84 0d9b9e 2fe8cf a4fff4 051326 0a2852 e0521d f99037 ffc451 ffffad')
+function saucer(j,t,u,front,spin){
+ const v=abs(t),stripe=floor((t+1)*11)
+ if(j<6){
+   if(v>.83)return 10
+   if(t>.33&&t<.61&&j<5)return t>.52?14:13
+   if(t<-.52)return 12
+   if(j===5&&u>.63)return 12
+   return j===0?14:j<3?12:11
+ }
+ if(j===14){
+   const light=(Math.asin(t)*4.5-spin+120)%1
+   if(!front&&u>.2&&u<.8&&light<.52)return light<.32?20:18
+   return v>.87?4:2
+ }
+ if(j>=16){
+   if(j===19)return front?14:13
+   if(j===18)return 1
+   return j===16?5:v<.6?3:1
+ }
+ if(j===6||j===12||j===15)return v<.72?14:12
+ if(j===7)return 1
+ if(front)return 3
+ return clamp(silver[stripe]-(j>10?2:1)+(t>.37&&t<.57?2:0),2,8)
+}
+function render(amount,spin,form=0){
+ const pal=form>.45?chrome:document.documentElement.dataset.mode==='dark'?night:day
  const pixels=picture.data
  pixels.fill(0)
  const yaw=sin(spin)
- const turn=.695-.32*amount+.17*yaw,side=sqrt(1-turn*turn)
- const tilt=.365-.17*amount+.12*sin(2*spin),C=cos(tilt),S=sin(tilt)
- const pieces=layers.map(([a,b,r,mat,id])=>{
+ const turn=(.695-.32*amount+.17*yaw)*(1-form)+form*.205,side=sqrt(1-turn*turn)
+ const tilt=(.365-.17*amount+.12*sin(2*spin))*(1-form)+form*Math.PI/2,C=cos(tilt),S=sin(tilt)
+ const pieces=layers.map(([a,b,r,mat,id],j)=>{
    const shift=amount*(id-4.5)*(22+8*amount)
    const scale=1+(a+shift)*.00091*(1-.94*amount)
-   return [(a+shift)*side,(b+shift)*side,r*scale,mat]
+   const mix=(from,to)=>from*(1-form)+to*form
+   return [mix(a+shift,j?hull[j-1][0]:-49)*side,mix(b+shift,hull[j][0])*side,mix(r*scale,hull[j][1]),mat]
  })
  let left=1e4,right=-1e4,top=1e4,bottom=-1e4
  for(const [a,b,r] of pieces){
@@ -117,7 +147,7 @@ function render(amount,spin){
    pixels[i]=ink[0];pixels[i+1]=ink[1];pixels[i+2]=ink[2];pixels[i+3]=255
  }
  // Far-to-near order gives the glass its nested rim and keeps the grips solid.
- for(const [a,b,r,mat] of pieces){
+ for(const [j,[a,b,r,mat]] of pieces.entries()){
    const dx=(r+3)*hypot(turn*C,S),dy=(r+3)*hypot(turn*S,C)
    const xl=max(0,floor(x0+scale*(a*C-dx))-2),xr=min(W,round(x0+scale*(b*C+dx))+2)
    const yt=max(0,floor(y0+scale*(a*S-dy))-2),yb=min(H,round(y0+scale*(b*S+dy))+2)
@@ -136,7 +166,8 @@ function render(amount,spin){
        const random=hash(px,py),dither=(px+py)%2
        let k
        const line=front?r-radius<edge:r-q<edge||s-a<edge&&width>5
-       if(line)k=0
+       if(form>.6)k=line&&j>=6?0:saucer(j,t,coord,front,spin)
+       else if(line)k=0
        else if(front){
          if(mat==='rim'||mat==='glass')k=optic((u-b)/turn/r,t,yaw,spin)
          else if(radius<r*.58)k=radius<r*.47?9:0
@@ -182,8 +213,9 @@ function render(amount,spin){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const viewer=document.querySelector('#viewer')
 const period=10000,interval=1000/24
-let elapsed=0,last=null,raf=0,visible=false,paused=reduced.matches
+let elapsed=0,last=null,raf=0,visible=false,flying=false
 function paint(){
+ if(flying)return
  const t=elapsed/period
  const spread=ease(clamp((t-.27)/.24))*ease(clamp((.79-t)/.24))
  render(spread,t*Math.PI*2)
@@ -198,7 +230,7 @@ function tick(now){
  raf=requestAnimationFrame(tick)
 }
 function sync(){
- const run=visible&&!document.hidden&&!viewer.open&&!paused&&!document.documentElement.classList.contains('opening')
+ const run=visible&&!document.hidden&&!viewer.open&&!reduced.matches&&!flying&&!document.documentElement.classList.contains('opening')
  if(run&&!raf){
    last=performance.now()
    raf=requestAnimationFrame(tick)
@@ -206,12 +238,11 @@ function sync(){
    cancelAnimationFrame(raf)
    raf=0
  }
- view.setAttribute('aria-label',(paused?'Play':'Pause')+' the 70–200 mm lens animation')
+ view.setAttribute('aria-label',flying?'End alien abduction':'Turn the lens into a spacecraft')
 }
 view.disabled=false
-view.addEventListener('click',()=>{paused=!paused;sync()})
+view.addEventListener('click',onClick)
 reduced.addEventListener('change',()=>{
- paused=reduced.matches
  elapsed=0
  paint()
  sync()
@@ -224,4 +255,22 @@ document.addEventListener('visibilitychange',sync)
 paint()
 sync()
 host.classList.add('ready')
-})()
+return {
+ fly(form,time,x,y,scale){
+   if(!flying){flying=true;sync()}
+   const t=elapsed/period
+   const spread=ease(clamp((t-.27)/.24))*ease(clamp((.79-t)/.24))
+   // Fan the groups apart before the long axis tips upright.
+   const open=spread*(1-form)+.38*sin(form*Math.PI)
+   // Three complete turns bring the rings back to the original angle.
+   render(min(1,open),(t+3*time/11.4)*Math.PI*2,form)
+   canvas.style.transform='translate('+round(x)+'px,'+round(y)+'px) scale('+scale+')'
+ },
+ restore(){
+   flying=false
+   canvas.style.transform=''
+   paint()
+   sync()
+ }
+}
+}

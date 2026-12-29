@@ -511,3 +511,14 @@ dialog::backdrop{background:var(--night)}
 }
 @media(max-width:760px){.opening #tiles{gap:1px;--fall:13vh}}
 @media(prefers-reduced-motion:reduce){.opening #tiles{display:none}}
+
+/* The lens flies over the existing skyline, leaving the page theme intact. */
+.weather{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:100vw;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+[data-mode=wiki] .weather{top:auto;bottom:0;width:100%;height:175px}
+@media(max-width:760px){[data-mode=wiki] .weather{height:145px}}
+:root:not([data-mode=wiki]) .stage.stormy{--ink:#f4f9ff;--face:#f4f9ff;--stone:#8ed6dd;color:var(--ink)}
+.stormy .glint{display:none}
+.oski{position:absolute;left:0;bottom:0;transform:translateX(-50%);width:var(--cell);aspect-ratio:1;pointer-events:none;image-rendering:pixelated;z-index:1}
+.oski.returning{transform:translateX(-50%) scaleX(-1)}
+.oski,.photographer.special{background-image:var(--encounters);background-size:100% 3200%;background-position:0 calc(var(--frame)*100% / 31);background-repeat:no-repeat}
+.photographer.surprise::after{content:'!';position:absolute;top:-21%;right:25%;font:400 calc(var(--cell)*.35)/1 var(--pixel);color:#ffce35;text-shadow:2px 2px #111,-2px -2px #111,2px -2px #111,-2px 2px #111}
