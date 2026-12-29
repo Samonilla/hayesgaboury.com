@@ -82,11 +82,16 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 .street{--cell:clamp(124px,10.8vw,168px);height:clamp(130px,9.6vw,158px);position:relative}
 .walker,.chair{position:absolute;left:50%;bottom:0;width:var(--cell);transform:translateX(-50%)}
 .photographer,.chair{display:block;aspect-ratio:1;background-image:var(--hayes,url(assets/hayes.png));background-size:100% 3100%;background-position:0 calc(var(--frame,11)*100% / 30);background-repeat:no-repeat;image-rendering:pixelated}
-.photographer{width:100%;filter:drop-shadow(2px 0 0 #fff9) drop-shadow(-2px 0 0 #fff9)}
+.photographer{width:100%;user-select:none;-webkit-user-select:none;filter:drop-shadow(2px 0 0 #fff9) drop-shadow(-2px 0 0 #fff9)}
 .chair{--frame:14;transform:translateX(-50%) scaleX(-1)}
 .chair:disabled{pointer-events:none}
 .walker:is([data-phase=seated],[data-phase=sit]) .photographer{transform:scaleX(-1)}
-.js .walker:not([data-phase]),.js .walker:not([data-phase=speech]) .speech:not(.cheer),.walker:not([data-phase=cartwheel]) .cheer{visibility:hidden}
+.js .walker:not([data-phase]),.js .walker:not([data-phase=speech]) .speech:not(.cheer,.lyrics),.walker:not([data-phase=cartwheel]) .cheer{visibility:hidden}
+.walker[data-phase=rap] .photographer{background-image:var(--performance);background-size:100% 5600%;background-position:0 calc(var(--frame)*100% / 55)}
+.walker.walk-back .photographer{transform:scaleX(-1)}
+.speech.lyrics{pointer-events:none;text-align:center}
+.lyrics .current{color:var(--accent);text-decoration:underline 1px;text-underline-offset:.1em}
+.paused .walker[data-phase=rap] .photographer::after{content:'';position:absolute;top:2%;left:45%;width:13%;aspect-ratio:1;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
 .walker[data-phase=speech] .speech,.walker[data-phase=cartwheel] .cheer{animation:pop .18s steps(3,end) both}
 @keyframes pop{from{scale:.2}72%{scale:1.045}to{scale:1}}
 .speech{position:absolute;top:30%;right:88%;transform-origin:right center;white-space:nowrap;isolation:isolate;background:var(--panel);color:var(--ink);font-size:clamp(21px,1.72vw,28px);line-height:1.04;padding:.53em .82em;margin-top:.1em;--stroke:var(--edge);box-shadow:0 -3px var(--stroke),0 3px var(--stroke),3px 0 var(--stroke),-3px 0 var(--stroke),3px 6px #0005,6px 3px #0005}

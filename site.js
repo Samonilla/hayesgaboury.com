@@ -74,6 +74,7 @@ function rememberSound(silent){
 function setupPreviews(){
   if(!soundButtons.length)return ()=>{}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  const song=one('.stage audio')
   const clip=document.createElement('video')
   clip.loop=true
   clip.playsInline=true
@@ -108,6 +109,8 @@ function setupPreviews(){
     card.classList.add('playing')
   }
   restoreSound()
+  // Keep hover previews from talking over the hidden performance.
+  song?.addEventListener('play',stop)
   window.addEventListener('pageshow',event=>{if(event.persisted)restoreSound()})
   for(const button of soundButtons){
     const card=button.closest('.movie')
@@ -124,7 +127,7 @@ function setupPreviews(){
       if(current||timer||event.pointerType!=='mouse'||reduce.matches||viewer.open||document.hidden)return
       timer=setTimeout(()=>{
         timer=null
-        if(card.hidden||viewer.open||document.hidden||!card.matches(':hover'))return
+        if(card.hidden||viewer.open||document.hidden||(song&&!song.paused)||!card.matches(':hover'))return
         current=card
         clip.muted=muted
         clip.src=entryLink(card).href

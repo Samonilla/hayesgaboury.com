@@ -258,7 +258,10 @@ function draw(){
 // Each row in the atlas is a pose. Keep time only while the stage is visible.
 const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
+const show=createPerformance(walker)
+const {song}=show
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
+let taps=0,tapTimer,playing=false
 let entry,middle,seat,turns,cell
 const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:2500,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
@@ -285,6 +288,7 @@ function pose(){
    case 'leave':x=middle+(seat-middle)*t;frame=floor(t*32)%8;break
    case 'sit':x=seat;frame=12;break
    case 'seated':x=seat;frame=13;break
+   case 'rap':[x,frame]=show.pose(reduce.matches,seat,middle);break
    case 'cartwheel':x=seat+(entry-seat)*t;frame=15+floor(t*turns*16)%16;break
    case 'gone':return
  }
@@ -330,17 +334,22 @@ function syncCheer(running){
  }
 }
 function label(){
- const action=phase==='seated'?'Do cartwheels':reduce.matches?'Sit in the lounge chair':
+ const action=phase==='seated'?'Do cartwheels':phase==='rap'?(paused?'Resume song':'Pause song'):
+   reduce.matches?'Sit in the lounge chair':
    paused?'Resume animation':'Pause animation'
  person.setAttribute('aria-label',person.title=action)
+ chair.setAttribute('aria-label',chair.title=phase==='rap'?'Stop song and sit down':'Replay Hayes’s walk')
  stage.classList.toggle('paused',paused)
 }
 function setPhase(next){
+ clearTimeout(tapTimer)
+ taps=0
+ if(phase==='rap'){playing=false;show.reset()}
  phase=walker.dataset.phase=next
  if(next!=='cartwheel')syncCheer(false)
  walker.hidden=phase==='gone'
- chair.hidden=phase!=='cartwheel'&&phase!=='gone'
- chair.disabled=phase!=='gone'
+ chair.hidden=!['cartwheel','gone','rap'].includes(phase)
+ chair.disabled=phase!=='gone'&&phase!=='rap'
  if(phase==='snap')clickShutter()
  if(phase==='gone'&&document.activeElement===person)chair.focus({preventScroll:true})
  label()
@@ -348,7 +357,24 @@ function setPhase(next){
 }
 function tick(){
  clearTimeout(timer)
- const running=!paused&&!document.hidden&&!dialog.open&&visible&&!reduce.matches&&!!timing[phase]
+ const inView=!paused&&!document.hidden&&!dialog.open&&visible
+ if(phase==='rap'){
+   // Start synchronously on the third tap. A stalled audio stream holds
+   // its exact pose and lyric, independent of the browser's timer rate.
+   if(playing!==inView){
+     playing=inView
+     if(!playing)song.pause()
+     else song.play().catch(error=>{
+       if(!playing||error.name==='AbortError')return
+       if(error.name==='NotAllowedError'){paused=true;label();tick()}
+       else start('seated')
+     })
+   }
+   pose()
+   if(playing)timer=setTimeout(tick,32)
+   return
+ }
+ const running=inView&&!reduce.matches&&!!timing[phase]
  syncCheer(running)
  if(!running){last=0;return}
  const now=performance.now()
@@ -367,19 +393,38 @@ function start(next){
  setPhase(next)
  tick()
 }
+// A second tap extends the window once. A third wins before the single
+// click can move Hayes out from underneath the pointer.
+function tapSeat(){
+ clearTimeout(tapTimer)
+ taps++
+ if(taps===3){start('rap');return}
+ if(taps===1&&!reduce.matches){
+   // Authorize the delayed cartwheel sound within the original gesture.
+   cheer.play().catch(()=>{})
+   cheer.pause()
+   cheer.currentTime=0
+ }
+ tapTimer=setTimeout(()=>start(reduce.matches?'gone':'cartwheel'),350)
+}
+song.addEventListener('ended',()=>{if(phase==='rap')start(reduce.matches?'seated':'leave')})
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&phase==='rap'&&!dialog.open)start('seated')
+})
 person.disabled=false
 person.onclick=()=>{
- if(phase==='seated')start(reduce.matches?'gone':'cartwheel')
- else if(reduce.matches)start('seated')
+ if(phase==='seated')tapSeat()
+ else if(reduce.matches&&phase!=='rap')start('seated')
  else{paused=!paused;label();tick()}
 }
 const restart=()=>start(reduce.matches?'speech':'walk')
 chair.onclick=()=>{
  const keyboard=chair.matches(':focus-visible')
- restart()
+ if(phase==='rap')start('seated')
+ else restart()
  if(keyboard)person.focus({preventScroll:true})
 }
-reduce.addEventListener('change',restart)
+reduce.addEventListener('change',()=>phase==='rap'?tick():restart())
 document.addEventListener('visibilitychange',tick)
 new MutationObserver(tick).observe(dialog,{attributes:true,attributeFilter:['open']})
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;tick()}).observe(stage)
