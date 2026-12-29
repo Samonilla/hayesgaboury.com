@@ -229,10 +229,12 @@ footer{border-top:2px solid var(--rule);margin-top:clamp(72px,8vw,144px)}
 
 .social{display:flex;flex-wrap:wrap;gap:12px 24px}
 .foot{border-top:2px solid var(--rule);padding:15px 0;gap:10px}
-.foot>span{display:flex;align-items:center;gap:.75em}
-#wiki{display:none;min-width:44px;min-height:40px;font-size:.92em;text-align:left;text-decoration:underline 1px var(--stone);text-underline-offset:.25em}
-.js #wiki{display:block}
-#wiki:hover{color:var(--accent);text-decoration-color:currentColor}
+.foot>span{display:flex;align-items:center;gap:.75em;flex-wrap:wrap}
+.foot :is(#wiki,#gravity){display:none;min-width:44px;min-height:40px;font-size:.92em;text-align:left;text-decoration:underline 1px var(--stone);text-underline-offset:.25em}
+.js .foot :is(#wiki,#gravity){display:block}
+.foot :is(#wiki,#gravity):hover{color:var(--accent);text-decoration-color:currentColor}
+.foot a{white-space:nowrap}
+@media(max-width:420px){.foot{flex-wrap:wrap;row-gap:0}.foot>span{gap:0 9px}.foot a{margin-left:auto}}
 html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--night);color:var(--ivory);--accent:#89f6df;--focus:var(--accent)}
 dialog::backdrop{background:var(--night)}

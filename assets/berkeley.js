@@ -461,7 +461,7 @@ function setPhase(next){
 }
 function tick(){
  clearTimeout(timer)
- const inView=!paused&&!document.hidden&&!dialog.open&&visible&&!document.documentElement.classList.contains('opening')
+ const inView=!paused&&!document.hidden&&!dialog.open&&visible&&!document.documentElement.matches('.opening,.gravity-on,.bios-on')
  if(phase==='rap'){
    // A stalled audio stream holds its exact pose and lyric.
    if(playing!==inView){
@@ -520,19 +520,26 @@ function tapLens(){
 function tapSeat(){
  clearTimeout(tapTimer)
  taps++
- if(taps===4){perform(true);return}
- if(taps===3||taps===2&&!reduce.matches){
-   const sound=taps===3?walker.querySelector('audio'):cheer
+ if(taps===5){
+   taps=0
+   stopPreview()
+   document.documentElement.classList.add('bios-on')
+   window.runHayesBios()
+   return
+ }
+ if(taps>=3||taps===2&&!reduce.matches){
+   const sound=taps===2?cheer:walker.querySelectorAll('audio')[taps-3]
    sound.play().catch(()=>{})
    sound.pause()
    sound.currentTime=0
  }
  tapTimer=setTimeout(()=>{
-   if(taps===3)perform(false)
+   if(taps>=3)perform(taps===4)
    else if(taps===2)start(reduce.matches?'gone':'cartwheel')
    else start('chase')
  },tapGap)
 }
+document.addEventListener('biosend',()=>document.documentElement.classList.remove('bios-on'))
 for(const track of walker.querySelectorAll('audio')){
  track.addEventListener('ended',()=>{if(phase==='rap'&&track===song)start(reduce.matches?'seated':'leave')})
 }

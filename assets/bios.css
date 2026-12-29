@@ -1,0 +1,22 @@
+#hayes-bios{
+  position:fixed;inset:0;margin:0;padding:0;border:0;overflow:hidden;
+  width:100%;max-width:none;height:100%;max-height:none;
+  background:#04101b;color:#fff7dc;--focus:#ffca58;
+  user-select:none;-webkit-user-select:none
+}
+#hayes-bios::backdrop{background:#04101b}
+#hayes-bios canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#hayes-bios::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 3px,#030b151c 3px 4px),
+    radial-gradient(ellipse at center,transparent 56%,#000b1833 100%)
+}
+#hayes-bios button{
+  position:absolute;z-index:1;top:max(3px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:0 8px;
+  font:400 clamp(18px,1.55vw,24px)/1 var(--pixel);color:#8be6d9
+}
+#hayes-bios button:focus-visible{outline-offset:-3px}
+#hayes-bios button:hover{color:#fff7dc}
+#hayes-bios kbd{font:inherit;font-size:.86em;border:2px solid currentColor;padding:1px 5px;box-shadow:0 2px currentColor}
+@media(pointer:coarse){#hayes-bios kbd{display:none}}

@@ -230,7 +230,7 @@ function tick(now){
  raf=requestAnimationFrame(tick)
 }
 function sync(){
- const run=visible&&!document.hidden&&!viewer.open&&!reduced.matches&&!flying&&!document.documentElement.classList.contains('opening')
+ const run=visible&&!document.hidden&&!viewer.open&&!reduced.matches&&!flying&&!document.documentElement.matches('.opening,.gravity-on,.bios-on')
  if(run&&!raf){
    last=performance.now()
    raf=requestAnimationFrame(tick)

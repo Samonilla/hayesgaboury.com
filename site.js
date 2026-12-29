@@ -145,6 +145,7 @@ function setupPreviews(){
   return stop
 }
 const stopPreview=setupPreviews()
+one('#gravity').addEventListener('click',stopPreview)
 // A row shares one image height. The HTML dimensions are available before
 // lazy-loaded images arrive, so filtering does not need to wait for them.
 const gallery=one('.gallery')
