@@ -262,6 +262,15 @@ function draw(target=canvas){
  // 2483 Hearst, just below the tower. Leave the storefront partly behind
  // the treeline, with the whole sign clear of the chair on small screens.
  function newsroom(x,y){
+   // Align the hit area with the same pixels as the office in every layout.
+   if(!storm){
+     const door=stage.querySelector('.press-door')
+     door.style.left=rect.left-track.left+(x+23)*rect.width/w+'px'
+     door.style.top=rect.top-track.top+(y+12)*rect.height/h+'px'
+     door.style.width=46*rect.width/w+'px'
+     door.style.height=25*rect.height/h+'px'
+     door.hidden=false
+   }
    const tile=night?['#2b4c59','#8e5142','#bd6b47']:['#87624d','#ac7759','#c89874']
    const paint=(dx,dy,a,b,k)=>block(x+dx,y+dy,a,b,k)
    const clay=(dx,dy,a,k)=>{
@@ -343,11 +352,12 @@ function draw(target=canvas){
 const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
 const show=createPerformance(walker)
-const encounter=createEncounters(stage,draw,launch)
+const encounter=createEncounters(stage,draw,tapLens)
 let suited=false
 let song=show.song
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
-let taps=0,tapTimer,playing=false
+const tapGap=350
+let taps=0,tapTimer,lastLensTap=-Infinity,playing=false
 let entry,middle,seat,turns,cell
 const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:2500,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
@@ -424,7 +434,7 @@ function syncCheer(running){
  }
 }
 function label(){
- const action=phase==='seated'?'Do cartwheels or double-click for an Oski chase':phase==='rap'?(paused?'Resume song':'Pause song'):
+ const action=phase==='seated'?'Start the Oski chase or double-click for cartwheels':phase==='rap'?(paused?'Resume song':'Pause song'):
    phase==='flight'||phase==='chase'?(paused?'Resume animation':'Pause animation'):
    reduce.matches?'Sit in the lounge chair':
    paused?'Resume animation':'Pause animation'
@@ -496,7 +506,13 @@ function perform(french){
  song=show.select(french)
  start('rap')
 }
-function launch(){
+function tapLens(){
+ // Count clicks ourselves so a double tap also works on touchscreens.
+ clearTimeout(tapTimer)
+ taps=0
+ const now=performance.now()
+ if(now-lastLensTap>tapGap){lastLensTap=now;return}
+ lastLensTap=-Infinity
  if(phase==='flight'){start('seated');return}
  encounter.depart(phase==='gone'?entry:parseFloat(walker.style.left),phase==='seated'&&suited)
  start('flight')
@@ -505,7 +521,7 @@ function tapSeat(){
  clearTimeout(tapTimer)
  taps++
  if(taps===4){perform(true);return}
- if(taps===3||taps===1&&!reduce.matches){
+ if(taps===3||taps===2&&!reduce.matches){
    const sound=taps===3?walker.querySelector('audio'):cheer
    sound.play().catch(()=>{})
    sound.pause()
@@ -513,14 +529,15 @@ function tapSeat(){
  }
  tapTimer=setTimeout(()=>{
    if(taps===3)perform(false)
-   else if(taps===2)start('chase')
-   else start(reduce.matches?'gone':'cartwheel')
- },350)
+   else if(taps===2)start(reduce.matches?'gone':'cartwheel')
+   else start('chase')
+ },tapGap)
 }
 for(const track of walker.querySelectorAll('audio')){
  track.addEventListener('ended',()=>{if(phase==='rap'&&track===song)start(reduce.matches?'seated':'leave')})
 }
 window.addEventListener('pagehide',()=>{
+ lastLensTap=-Infinity
  clearTimeout(tapTimer)
  taps=0
  if(['rap','chase','flight'].includes(phase))start('seated')
@@ -530,6 +547,7 @@ document.addEventListener('keydown',event=>{
 })
 person.disabled=false
 person.onclick=()=>{
+ lastLensTap=-Infinity
  if(phase==='seated')tapSeat()
  else if(reduce.matches&&!['rap','chase','flight'].includes(phase))start('seated')
  else{paused=!paused;label();tick()}

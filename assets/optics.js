@@ -238,7 +238,7 @@ function sync(){
    cancelAnimationFrame(raf)
    raf=0
  }
- view.setAttribute('aria-label',flying?'End alien abduction':'Turn the lens into a spacecraft')
+ view.setAttribute('aria-label',flying?'Double-click to end alien abduction':'Double-click to turn the lens into a spacecraft')
 }
 view.disabled=false
 view.addEventListener('click',onClick)

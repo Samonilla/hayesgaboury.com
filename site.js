@@ -315,5 +315,5 @@ document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='VIDEO')return
   const step=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
   if(!step)return
-  if(viewer.open)view(step)
+  if(viewer.open&&!viewer.classList.contains('extra'))view(step)
 })
