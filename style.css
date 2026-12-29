@@ -467,42 +467,55 @@ dialog::backdrop{background:var(--night)}
 [data-mode=dark] :is(.sun,.mark:hover,.speech strong,.social a:hover){color:#ff9c42}
 [data-mode=dark] .glint:nth-child(2n){background:#ff9c42}
 
-/* The film wall is isolated from the page layout. No animated filters,
-   clipping paths or shadows on the moving tiles. */
+/* Each crop moves independently. Keep the sheet and canvas textures static
+   on their layers and use perspective to bring the crest toward the viewer. */
 #tiles{display:none}
 .opening #tiles{
-  position:fixed;inset:0;z-index:50;background:#100f0d;overflow:hidden;contain:strict;
+  position:fixed;inset:0;z-index:50;background:#100f0d;transform-style:preserve-3d;
   cursor:pointer;user-select:none;touch-action:manipulation;display:grid;
   grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr);gap:2px;
-  --side:max(100vw / var(--cols),100vh / var(--rows))
+  --side:max(100vw / var(--cols),100vh / var(--rows));
+  --eye:clamp(620px,80vw,1450px)
 }
 @supports(height:100dvh){.opening #tiles{--side:max(100vw / var(--cols),100dvh / var(--rows))}}
 #tiles>div{
-  position:relative;min-width:0;min-height:0;opacity:0;transform-origin:50% 0;
-  background-image:var(--sheet);background-size:calc(var(--side)*8) calc(var(--side)*8);
+  position:relative;min-width:0;min-height:0;opacity:0;box-shadow:0 2px 0 #100f0d,0 4px 14px #08060155;
+  background-image:var(--sheet);background-size:calc(var(--side)*16) calc(var(--side)*9);
   background-position:calc(50% + var(--side)*var(--x)) calc(50% + var(--side)*var(--y))
 }
 #tiles canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.opening #tiles.rolling{animation:uncover 2.2s steps(1,end) both}
+.opening #tiles.rolling{animation:uncover 2.45s steps(1,end) both}
 #tiles.rolling>div{
   opacity:1;will-change:transform,opacity;
-  animation:tile-in .31s cubic-bezier(.3,.52,.48,1) var(--in) backwards,
-            tile-out .23s cubic-bezier(.52,.04,.84,.56) var(--out) forwards
+  animation:tile-in .66s linear var(--in) backwards,
+            tile-out .25s ease-in var(--out) forwards
 }
 @keyframes tile-in{
-  0%{opacity:0;transform:perspective(660px) translate3d(0,-108%,0) rotateX(27deg) scale(.97)}
-  32%{opacity:1}
-  73%{transform:perspective(660px) translate3d(0,2.5%,0) rotateX(0deg)}
-  87%{transform:translate3d(0,-1.5%,0)}
-  100%{transform:none}
+  0%{
+    opacity:0;
+    transform:perspective(var(--eye)) translate3d(0,var(--travel),calc(var(--eye)*-.7)) rotateX(65deg)
+  }
+  26%{
+    opacity:1;animation-timing-function:cubic-bezier(.2,.45,.48,1);
+    transform:perspective(var(--eye)) translate3d(var(--drift),calc(var(--travel)*.4),calc(var(--eye)*-.06)) rotateX(47deg)
+  }
+  55%{
+    animation-timing-function:cubic-bezier(.37,0,.31,1);
+    transform:perspective(var(--eye)) translate3d(var(--drift),calc(var(--travel)*.085),calc(var(--eye)*.405)) rotateX(-10deg)
+  }
+  88%{
+    animation-timing-function:ease-out;
+    transform:perspective(var(--eye)) translate3d(0,1.5%,calc(var(--eye)*.008)) rotateX(3deg)
+  }
+  100%{transform:perspective(var(--eye)) translate3d(0,0,0) rotateX(0)}
 }
 @keyframes tile-out{
   from{opacity:1;transform:none}
-  to{opacity:0;transform:translate3d(0,82%,0) scale(.98)}
+  to{opacity:0;transform:perspective(var(--eye)) translate3d(0,15vh,0) rotateX(-34deg) scale(.85)}
 }
 @keyframes uncover{
   0%{background:#100f0d}
-  67%,100%{background:transparent}
+  71%,100%{background:transparent}
 }
 @media(max-width:760px){.opening #tiles{gap:1px}}
 @media(prefers-reduced-motion:reduce){.opening #tiles{display:none}}

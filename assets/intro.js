@@ -21,31 +21,43 @@
  wall.onclick=finish
  wall.addEventListener('animationend',e=>{if(e.target===wall)finish()})
 
- // Keep the rectangles nearly square. A single background texture is shared
- // by all tiles; only transforms and opacity change during the animation.
+ // Choose the closest composition, then place each crop from the shared
+ // 16-by-9 contact sheet. All five compositions use the same pieces.
+ const {sizes,layouts}=JSON.parse(wall.dataset.mosaic)
  const aspect=innerWidth/innerHeight
- const [columns,rows]=aspect<.56?[5,10]:aspect<.7?[6,10]:aspect<.9?[7,9]:
-   aspect<1.15?[8,8]:aspect<1.46?[9,7]:aspect<2?[10,6]:[12,5]
+ const columns=aspect<.5?8:aspect<.75?9:aspect<1.33?12:aspect<2?16:18
+ const rows=144/columns
  wall.style.setProperty('--cols',columns)
  wall.style.setProperty('--rows',rows)
  wall.style.setProperty('--sheet','url("'+openingSheet.src+'")')
- const motion=[3,11,18,25,37,44],screens=[]
- let still=6
- for(let i=0;i<columns*rows;i++){
-   const x=i%columns/(columns-1),y=Math.floor(i/columns)/(rows-1)
-   // The crest drifts laterally as it travels down. Neighbors are only a
-   // few frames apart; successive rows start while the last is still falling.
-   const t=.74*y+.12*(1-Math.cos((x-.19*y)*Math.PI*2))+.08*x
+
+ // A curved crest travels down and across the screen. Time each piece by
+ // its center so the large images and the narrow covers ride the same wave.
+ const pieces=sizes.map(([w,h],i)=>{
+   const origin=layouts[columns][i]
+   const x=origin%columns,y=Math.floor(origin/columns)
+   const u=(x+w/2)/columns,v=(y+h/2)/rows
+   const distance=v+.12*Math.cos((u-.21*v)*Math.PI*2)+.075*u
+   return {i,x,y,w,h,u,v,distance}
+ }).sort((a,b)=>a.distance-b.distance)
+ const first=pieces[0].distance,travel=pieces[pieces.length-1].distance-first
+ const screens=[]
+ for(const {i,x,y,w,h,u,v,distance} of pieces){
+   const t=(distance-first)/travel
    const tile=document.createElement('div')
-   const film=motion.indexOf(i),index=film<0?still++:film
-   tile.style.setProperty('--x',3.5-index%8)
-   tile.style.setProperty('--y',3.5-Math.floor(index/8))
-   tile.style.setProperty('--in',Math.round(945*t)+'ms')
-   tile.style.setProperty('--out',Math.round(1480+480*t)+'ms')
-   if(film>=0){
+   const source=layouts[16][i]
+   tile.style.gridArea=(y+1)+' / '+(x+1)+' / span '+h+' / span '+w
+   tile.style.setProperty('--x',8-(source%16+w/2))
+   tile.style.setProperty('--y',4.5-(Math.floor(source/16)+h/2))
+   tile.style.setProperty('--travel',-20-v*38+'vh')
+   tile.style.setProperty('--drift',(u-.5)*5+'vw')
+   // Start the first pieces just above the viewport, already in motion.
+   tile.style.setProperty('--in',Math.round(1000*t-145)+'ms')
+   tile.style.setProperty('--out',Math.round(1760+430*t)+'ms')
+   if(i<6){
      const panel=document.createElement('canvas')
      panel.width=panel.height=192
-     screens.push(panel.getContext('2d'))
+     screens[i]=panel.getContext('2d')
      tile.append(panel)
    }
    wall.append(tile)
