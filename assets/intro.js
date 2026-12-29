@@ -24,12 +24,10 @@
  // Choose the closest composition, then place each crop from the shared
  // 16-by-9 contact sheet. All five compositions use the same pieces.
  const {sizes,layouts}=JSON.parse(wall.dataset.mosaic)
- const aspect=innerWidth/innerHeight
- const columns=aspect<.5?8:aspect<.75?9:aspect<1.33?12:aspect<2?16:18
+ const columns=openingCols
  const rows=144/columns
  wall.style.setProperty('--cols',columns)
  wall.style.setProperty('--rows',rows)
- wall.style.setProperty('--sheet','url("'+openingSheet.src+'")')
 
  // A curved crest travels down and across the screen. Time each piece by
  // its center so the large images and the narrow covers ride the same wave.
@@ -53,7 +51,6 @@
    tile.style.setProperty('--out',Math.round(2020+410*t)+'ms')
    if(i<6){
      const panel=document.createElement('canvas')
-     panel.width=panel.height=192
      screens[i]=panel.getContext('2d')
      tile.append(panel)
    }
@@ -64,8 +61,10 @@
  // that don't support frame callbacks or disallow muted video playback.
  function update(){
    if(!wall.isConnected||video.ended)return
+   const size=video.videoWidth/3
    for(const [i,ctx] of screens.entries()){
-     ctx.drawImage(video,i%3*192,Math.floor(i/3)*192,192,192,0,0,192,192)
+     if(ctx.canvas.width!==size)ctx.canvas.width=ctx.canvas.height=size
+     ctx.drawImage(video,i%3*size,Math.floor(i/3)*size,size,size,0,0,size,size)
    }
    video.requestVideoFrameCallback(update)
  }
@@ -73,12 +72,13 @@
    try{await openingSheet.decode()}catch{return finish()}
    if(!wall.isConnected||!root.classList.contains('opening'))return finish()
    clearTimeout(deadline)
+   wall.style.setProperty('--sheet','url("'+openingSheet.currentSrc+'")')
    wall.classList.add('rolling')
    if(video.requestVideoFrameCallback){
      video.muted=true
      video.playsInline=true
      video.disablePictureInPicture=true
-     video.src=wall.dataset.reels
+     video.src=openingHD?wall.dataset.reelsHd:wall.dataset.reels
      video.requestVideoFrameCallback(update)
      video.play().catch(()=>{})
    }

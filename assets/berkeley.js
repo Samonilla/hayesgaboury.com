@@ -419,7 +419,9 @@ document.addEventListener('pointerdown',unlock,{once:true,passive:true})
 document.addEventListener('keydown',unlock,{once:true})
 // The seated button is the playback gesture. Share the animation's pause state
 // so that leaving the page, opening a gallery or finishing the exit stops audio.
-const cheer=new Audio('assets/cartwheel.mp3')
+const cheer=new Audio()
+cheer.preload='none'
+cheer.src='assets/cartwheel.mp3'
 let cheering=false
 function syncCheer(running){
  const play=running&&phase==='cartwheel'

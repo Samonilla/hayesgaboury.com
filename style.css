@@ -462,6 +462,8 @@ dialog::backdrop{background:var(--night)}
 /* A fixed stacking order keeps the tiles from cutting through one another.
    Only translation, scale and opacity change while the wave is moving. */
 #tiles{display:none}
+/* Let the opening decode before the browser requests offscreen gallery images. */
+.opening #tiles:not(.rolling)~.wrap main img[loading=lazy]{display:none}
 .opening #tiles{
   position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;
   cursor:pointer;user-select:none;touch-action:manipulation;display:grid;
