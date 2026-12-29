@@ -63,14 +63,13 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 .portrait{display:block;overflow:hidden;width:34px;height:34px;outline:2px solid var(--edge)}
 .portrait img{width:100%;height:100%;object-fit:cover;object-position:43% 50%;transform:scale(1.9);transform-origin:50% 0}
 .instrument{position:relative;min-width:0;width:95%;justify-self:center;user-select:none}
-.model{aspect-ratio:192/124;position:relative;touch-action:pan-y pinch-zoom}
+.model{display:block;width:100%;aspect-ratio:192/124;position:relative}
 .model canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .instrument:not(.ready) canvas{background:url(assets/optic-day.webp) center/contain no-repeat}
 [data-mode=dark] .instrument:not(.ready) canvas{background-image:url(assets/optic-night.webp)}
 .photographer:disabled{cursor:default}
 .model:focus-visible{outline-offset:0}
-.ready .model{cursor:grab}
-.ready .model:active{cursor:grabbing}
+.model:disabled{cursor:default}
 .glint{width:25px;aspect-ratio:1;position:absolute;background:var(--accent);pointer-events:none;clip-path:polygon(40% 0,60% 0,60% 30%,70% 30%,70% 40%,100% 40%,100% 60%,70% 60%,70% 70%,60% 70%,60% 100%,40% 100%,40% 70%,30% 70%,30% 60%,0 60%,0 40%,30% 40%,30% 30%,40% 30%);animation:shine 3.7s steps(3,end) infinite}
 .glint:nth-child(1){left:7%;bottom:27%;width:20px}
 .glint:nth-child(2){right:12%;top:9%;width:30px;animation-delay:-.9s}
@@ -80,7 +79,7 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 
 .street{--cell:clamp(124px,10.8vw,168px);height:clamp(130px,9.6vw,158px);position:relative}
 .walker,.chair{position:absolute;left:50%;bottom:0;width:var(--cell);transform:translateX(-50%)}
-.photographer,.chair{display:block;aspect-ratio:1;background-image:url(assets/hayes.png);background-size:100% 3100%;background-position:0 calc(var(--frame,11)*100% / 30);background-repeat:no-repeat;image-rendering:pixelated}
+.photographer,.chair{display:block;aspect-ratio:1;background-image:var(--hayes,url(assets/hayes.png));background-size:100% 3100%;background-position:0 calc(var(--frame,11)*100% / 30);background-repeat:no-repeat;image-rendering:pixelated}
 .photographer{width:100%;filter:drop-shadow(2px 0 0 #fff9) drop-shadow(-2px 0 0 #fff9)}
 .chair{--frame:14;transform:translateX(-50%) scaleX(-1)}
 .chair:disabled{pointer-events:none}
