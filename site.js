@@ -1,19 +1,36 @@
 'use strict'
 const one=(selector,root=document)=>root.querySelector(selector)
 const many=(selector,root=document)=>Array.from(root.querySelectorAll(selector))
-const theme=one('#theme')
+const theme=one('#theme'),wiki=one('#wiki')
+const root=document.documentElement
 function syncTheme(){
-  const dark=document.documentElement.dataset.mode==='dark'
+  const dark=root.dataset.mode==='dark',classic=root.dataset.mode==='wiki'
   theme.setAttribute('aria-pressed',String(dark))
   theme.title=dark?'Use light mode':'Use dark mode'
+  wiki.textContent=classic?'exit wiki':'wiki'
+  wiki.title=classic?'Return to light mode':'Use the wiki theme'
 }
-syncTheme()
-theme.onclick=()=>{
-  const mode=document.documentElement.dataset.mode==='dark'?'light':'dark'
-  document.documentElement.dataset.mode=mode
+function setMode(mode){
+  root.dataset.mode=mode
   try {sessionStorage.setItem('hg-mode',mode)} catch {}
   syncTheme()
 }
+syncTheme()
+theme.onclick=()=>setMode(root.dataset.mode==='dark'?'light':'dark')
+wiki.onclick=()=>{
+  setMode(root.dataset.mode==='wiki'?'light':'wiki')
+  // Show the new layout from the top, even after using the Contact link.
+  if(location.hash && location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search)
+  one('.mark').focus({preventScroll:true})
+  window.scrollTo({top:0,behavior:'instant'})
+}
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return
+  try {
+    root.dataset.mode=sessionStorage.getItem('hg-mode')||'light'
+    syncTheme()
+  } catch {}
+})
 const menu=one('#menu')
 function menuState(isOpen){
   document.body.classList.toggle('menu-open',isOpen)

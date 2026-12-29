@@ -6,9 +6,10 @@ const walker=stage.querySelector('.walker'),person=walker.querySelector('.photog
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const {min,max,abs,floor,round,sin,cos,sqrt}=Math
 function draw(){
- const night=document.documentElement.dataset.mode==='dark'
+ const mode=document.documentElement.dataset.mode,night=mode==='dark'
  const rect=canvas.getBoundingClientRect()
- const mobile=rect.width<=760,unit=mobile?2:max(2.3,min(3.25,rect.width/490))
+ const mobile=rect.width<=760
+ const unit=mode==='wiki'?min(1.55,max(1.12,rect.width/520)):mobile?2:max(2.3,min(3.25,rect.width/490))
  const w=canvas.width=ceil(rect.width/unit),h=canvas.height=ceil(rect.height/unit)
  function ceil(n){return Math.ceil(n)}
  const track=stage.querySelector('.street').getBoundingClientRect()
@@ -24,6 +25,7 @@ function draw(){
   '#98aa95','#809681','#557566','#8C886B','#746b52','#554d38','#342005','#1E1702',
   '#fff6d9','#dfd9b7','#bbb9a1','#87836d','#88b687','#477353','#047C58','#46a87e','#aece8f','#fff3bb'
  ]
+ if(mode==='wiki')palette.splice(0,3,'#fff','#f1f4f6','#fafbfc')
  function block(x,y,width,height,k){
    scene.fillStyle=palette[k]
    scene.fillRect(round(x),round(y),round(width),round(height))
@@ -263,9 +265,10 @@ const sequence=[...Object.keys(timing),'seated']
 function measure(){
  const bounds=track.getBoundingClientRect()
  cell=person.offsetWidth||chair.offsetWidth
- entry=-bounds.left-cell/2
+ const margin=document.documentElement.dataset.mode==='wiki'?0:bounds.left
+ entry=-margin-cell/2
  middle=bounds.width/2
- seat=bounds.width+bounds.left-cell*.62
+ seat=bounds.width+margin-cell*.62
  turns=max(3,round((seat-entry)/(1.38*cell)))
  timing.cartwheel=min(5900,turns*640)
  chair.style.left=round(seat)+'px'

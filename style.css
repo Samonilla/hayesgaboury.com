@@ -44,6 +44,7 @@ nav a,.social a,.foot a{padding:12px 0;min-height:44px}
 [data-mode=dark] :is(.about-link,.cv,.more a,.bio-links a,.profile){border-color:var(--ink);box-shadow:4px 4px 0 var(--rule)}
 :is(nav a,.social a,.cal,.foot a,.mail,.pdf):hover,nav a[aria-current]{text-decoration:underline var(--accent) 3px;text-underline-offset:.26em}
 :is(.cv,.about-link,.more a,.bio-links a,.profile):hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.text-mode{display:none}
 #theme,#menu{align-items:center;justify-content:center;width:44px;height:44px;display:none}
 .js #theme{display:flex}
 #theme .icon,#menu .icon{width:25px;height:25px}
@@ -207,6 +208,10 @@ footer{border-top:2px solid var(--rule);margin-top:clamp(72px,8vw,144px)}
 
 .social{display:flex;flex-wrap:wrap;gap:12px 24px}
 .foot{border-top:2px solid var(--rule);padding:15px 0;gap:10px}
+.foot>span{display:flex;align-items:center;gap:.75em}
+#wiki{display:none;min-width:44px;min-height:40px;font-size:.92em;text-align:left;text-decoration:underline 1px var(--stone);text-underline-offset:.25em}
+.js #wiki{display:block}
+#wiki:hover{color:var(--accent);text-decoration-color:currentColor}
 body:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--night);color:var(--ivory);--accent:#89f6df;--focus:var(--accent)}
 dialog::backdrop{background:var(--night)}
