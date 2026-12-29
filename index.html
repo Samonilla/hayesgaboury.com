@@ -19,7 +19,7 @@ try{
  const reload=visit==='reload'
  if((reload||(!internal&&visit!=='back_forward'))&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){
    document.documentElement.classList.add('opening')
-   setTimeout(()=>document.documentElement.classList.remove('opening'),3400)
+   setTimeout(()=>document.documentElement.classList.remove('opening'),3800)
    openingSheet=new Image()
    openingSheet.fetchPriority='high'
    openingSheet.src='media/tiles/contact.webp?v=adb58dd0d8'
@@ -32,8 +32,8 @@ try{
 }catch{}
 </script>
 <link rel="preload" href="fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=fd291ebd3b">
-<script defer src="assets/intro.js?v=d3deed6b4f"></script>
+<link rel="stylesheet" href="style.css?v=56bce9ca42">
+<script defer src="assets/intro.js?v=addb814556"></script>
 <link rel="stylesheet" href="wiki.css?v=f0717d48e5"><script defer src="site.js?v=50a09d51d0"></script>
 <link rel="preload" href="assets/hayes.png?v=dd80583e9c" as="image"><script defer src="assets/m3.js?v=71cf898d3e"></script><script defer src="assets/performance.js?v=236b945a12"></script><script defer src="assets/berkeley.js?v=dc5bfad2da"></script><script defer src="assets/optics.js?v=28bdab7015"></script>
 

@@ -467,55 +467,47 @@ dialog::backdrop{background:var(--night)}
 [data-mode=dark] :is(.sun,.mark:hover,.speech strong,.social a:hover){color:#ff9c42}
 [data-mode=dark] .glint:nth-child(2n){background:#ff9c42}
 
-/* Each crop moves independently. Keep the sheet and canvas textures static
-   on their layers and use perspective to bring the crest toward the viewer. */
+/* A fixed stacking order keeps the tiles from cutting through one another.
+   Only translation, scale and opacity change while the wave is moving. */
 #tiles{display:none}
 .opening #tiles{
-  position:fixed;inset:0;z-index:50;background:#100f0d;transform-style:preserve-3d;
+  position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict;
   cursor:pointer;user-select:none;touch-action:manipulation;display:grid;
   grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr);gap:2px;
   --side:max(100vw / var(--cols),100vh / var(--rows));
-  --eye:clamp(620px,80vw,1450px)
+  --fall:clamp(90px,17vh,230px)
 }
 @supports(height:100dvh){.opening #tiles{--side:max(100vw / var(--cols),100dvh / var(--rows))}}
+#tiles::before{content:"";position:absolute;inset:0;background:#100f0d}
 #tiles>div{
-  position:relative;min-width:0;min-height:0;opacity:0;box-shadow:0 2px 0 #100f0d,0 4px 14px #08060155;
+  position:relative;min-width:0;min-height:0;opacity:0;
   background-image:var(--sheet);background-size:calc(var(--side)*16) calc(var(--side)*9);
   background-position:calc(50% + var(--side)*var(--x)) calc(50% + var(--side)*var(--y))
 }
 #tiles canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.opening #tiles.rolling{animation:uncover 2.45s steps(1,end) both}
+.opening #tiles.rolling::before{animation:uncover 2.76s linear both}
 #tiles.rolling>div{
-  opacity:1;will-change:transform,opacity;
-  animation:tile-in .66s linear var(--in) backwards,
-            tile-out .25s ease-in var(--out) forwards
+  opacity:1;will-change:translate,transform,opacity;
+  animation:tile-in .84s cubic-bezier(.25,.5,.52,1) var(--in) backwards,
+            swell .84s cubic-bezier(.36,0,.52,1) var(--in) backwards,
+            tile-out .32s cubic-bezier(.52,0,.49,1) var(--out) forwards
 }
 @keyframes tile-in{
-  0%{
-    opacity:0;
-    transform:perspective(var(--eye)) translate3d(0,var(--travel),calc(var(--eye)*-.7)) rotateX(65deg)
-  }
-  26%{
-    opacity:1;animation-timing-function:cubic-bezier(.2,.45,.48,1);
-    transform:perspective(var(--eye)) translate3d(var(--drift),calc(var(--travel)*.4),calc(var(--eye)*-.06)) rotateX(47deg)
-  }
-  55%{
-    animation-timing-function:cubic-bezier(.37,0,.31,1);
-    transform:perspective(var(--eye)) translate3d(var(--drift),calc(var(--travel)*.085),calc(var(--eye)*.405)) rotateX(-10deg)
-  }
-  88%{
-    animation-timing-function:ease-out;
-    transform:perspective(var(--eye)) translate3d(0,1.5%,calc(var(--eye)*.008)) rotateX(3deg)
-  }
-  100%{transform:perspective(var(--eye)) translate3d(0,0,0) rotateX(0)}
+  from{translate:0 calc(-1 * var(--fall))}
+  to{translate:0 0}
+}
+@keyframes swell{
+  from{opacity:0;transform:scale(.84,.76)}
+  45%{opacity:1;transform:scale(1.10,1.08)}
+  to{opacity:1;transform:scale(1)}
 }
 @keyframes tile-out{
-  from{opacity:1;transform:none}
-  to{opacity:0;transform:perspective(var(--eye)) translate3d(0,15vh,0) rotateX(-34deg) scale(.85)}
+  from{opacity:1;transform:translate3d(0,0,0)}
+  to{opacity:0;transform:translate3d(0,5vh,0)}
 }
 @keyframes uncover{
-  0%{background:#100f0d}
-  71%,100%{background:transparent}
+  0%,68%{opacity:1}
+  74%,100%{opacity:0}
 }
-@media(max-width:760px){.opening #tiles{gap:1px}}
+@media(max-width:760px){.opening #tiles{gap:1px;--fall:13vh}}
 @media(prefers-reduced-motion:reduce){.opening #tiles{display:none}}

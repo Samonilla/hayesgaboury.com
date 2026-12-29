@@ -37,30 +37,28 @@
    const origin=layouts[columns][i]
    const x=origin%columns,y=Math.floor(origin/columns)
    const u=(x+w/2)/columns,v=(y+h/2)/rows
-   const distance=v+.12*Math.cos((u-.21*v)*Math.PI*2)+.075*u
-   return {i,x,y,w,h,u,v,distance}
+   const distance=v+.085*Math.cos((u-.18*v)*Math.PI*2)+.05*u
+   return {i,x,y,w,h,distance}
  }).sort((a,b)=>a.distance-b.distance)
  const first=pieces[0].distance,travel=pieces[pieces.length-1].distance-first
  const screens=[]
- for(const {i,x,y,w,h,u,v,distance} of pieces){
+ for(const {i,x,y,w,h,distance} of pieces){
    const t=(distance-first)/travel
    const tile=document.createElement('div')
    const source=layouts[16][i]
    tile.style.gridArea=(y+1)+' / '+(x+1)+' / span '+h+' / span '+w
    tile.style.setProperty('--x',8-(source%16+w/2))
    tile.style.setProperty('--y',4.5-(Math.floor(source/16)+h/2))
-   tile.style.setProperty('--travel',-20-v*38+'vh')
-   tile.style.setProperty('--drift',(u-.5)*5+'vw')
-   // Start the first pieces just above the viewport, already in motion.
-   tile.style.setProperty('--in',Math.round(1000*t-145)+'ms')
-   tile.style.setProperty('--out',Math.round(1760+430*t)+'ms')
+   tile.style.setProperty('--in',Math.round(1230*t-125)+'ms')
+   tile.style.setProperty('--out',Math.round(2020+410*t)+'ms')
    if(i<6){
      const panel=document.createElement('canvas')
      panel.width=panel.height=192
      screens[i]=panel.getContext('2d')
      tile.append(panel)
    }
-   wall.append(tile)
+   // Each piece comes down behind the row above. Never swap depth mid-flight.
+   wall.prepend(tile)
  }
  // The six film squares share one decoder. Keep the posters on browsers
  // that don't support frame callbacks or disallow muted video playback.
