@@ -11,7 +11,7 @@ syncTheme()
 theme.onclick=()=>{
   const mode=document.documentElement.dataset.mode==='dark'?'light':'dark'
   document.documentElement.dataset.mode=mode
-  try {localStorage.setItem('hg-mode',mode)} catch {}
+  try {sessionStorage.setItem('hg-mode',mode)} catch {}
   syncTheme()
 }
 const menu=one('#menu')
@@ -129,14 +129,10 @@ const buttons=many('[data-filter]')
 function filter(kind){
   stopPreview()
   const grid=one('.selected')
-  if(grid){
-    grid.dataset.selection=kind
-    grid.hidden=kind==='print'
-    one('.featured-print').hidden=kind!=='all'&&kind!=='print'
-  }
+  if(grid)grid.dataset.selection=kind
   buttons.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===kind)))
-  many('main [data-gallery] .entry:not(.paper)').forEach(el=>{
-    const match=el.classList.contains('movie')?'video':'photography'
+  many('main [data-gallery] .entry').forEach(el=>{
+    const match=el.dataset.pages?'print':el.classList.contains('movie')?'video':'photography'
     el.hidden=kind!=='all' && el.dataset.kind!==kind && match!==kind
   })
   many('.more a').forEach(a=>a.hidden=kind!=='all'&&!a.getAttribute('href').startsWith(kind))
@@ -213,7 +209,12 @@ function view(step){
     }
     zoom.append(image)
     screenBox.append(zoom)
-    const link=one('.pdf',item.parentElement).cloneNode(true)
+    const link=document.createElement('a')
+    link.className='pdf'
+    link.href=item.href
+    link.target='_blank'
+    link.rel='noopener'
+    link.textContent='Open PDF'
     caption.append(' ',link)
   } else if(item.classList.contains('movie')){
     if(audioBlocked){audioBlocked=false;syncSound()}
@@ -246,7 +247,8 @@ many('.entry').forEach(el=>entryLink(el).addEventListener('click',e=>{
   e.preventDefault()
   stopPreview()
   issue=el.dataset.pages?el:null
-  entries=issue?[]:many('.entry:not([hidden])',el.closest('[data-gallery]'))
+  // Covers open a page-by-page reader. Photo/video navigation skips them.
+  entries=issue?[]:many('.entry:not([hidden],.paper)',el.closest('[data-gallery]'))
   active=issue?0:entries.indexOf(el)
   for(const name of ['prev','next']){
     one('.'+name,viewer).setAttribute('aria-label',(name==='prev'?'Previous ':'Next ')+(issue?'page':'item'))

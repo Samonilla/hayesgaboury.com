@@ -5,7 +5,15 @@
 <meta property="og:title" content="Print | Hayes Gaboury"><meta property="og:description" content="Print design and creative direction for The Daily Californian and Stacks by Hayes Gaboury.">
 <meta property="og:image" content="https://hayesgaboury.com/media/photos/football/50-1440.webp">
 <link rel="icon" href="assets/camera.svg" type="image/svg+xml">
-<script>try{if((localStorage.getItem('hg-mode')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')document.documentElement.dataset.mode='dark'}catch{}document.documentElement.classList.add('js')</script>
+<script>
+document.documentElement.classList.add('js')
+try{
+ const internal=document.referrer && new URL(document.referrer).origin===location.origin
+ const reload=performance.getEntriesByType('navigation')[0]?.type==='reload'
+ if(!internal||reload)sessionStorage.removeItem('hg-mode')
+ else if(sessionStorage.getItem('hg-mode')==='dark')document.documentElement.dataset.mode='dark'
+}catch{}
+</script>
 <link rel="preload" href="fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script>
 
@@ -25,31 +33,23 @@
  <h2 id="selected-issues">Selected issues</h2>
  <div class="press" data-gallery><article class="issue">
   <a class="entry paper" href="media/print/sep-03.pdf" data-pages="8" data-caption="The Daily Californian, September 3, 2026" aria-label="Browse The Daily Californian, September 3, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-03.webp" width="702" height="1450" alt="The Daily Californian, September 3, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 3, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/sep-03.webp" width="702" height="1450" alt="The Daily Californian, September 3, 2026 cover"><h3>The Daily Californian</h3><span>September 3, 2026</span>
+ </a>
   <a class="pdf" href="media/print/sep-03.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 3, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/sep-17.pdf" data-pages="8" data-caption="The Daily Californian, September 17, 2026" aria-label="Browse The Daily Californian, September 17, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-17.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 17, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/sep-17.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover"><h3>The Daily Californian</h3><span>September 17, 2026</span>
+ </a>
   <a class="pdf" href="media/print/sep-17.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 17, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/nov-25.pdf" data-pages="8" data-caption="The Daily Californian, November 25, 2026" aria-label="Browse The Daily Californian, November 25, 2026, 8 pages">
-   <img loading="lazy" src="media/print/nov-25.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>November 25, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/nov-25.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover"><h3>The Daily Californian</h3><span>November 25, 2026</span>
+ </a>
   <a class="pdf" href="media/print/nov-25.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, November 25, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/stacks.pdf" data-pages="28" data-caption="Stacks, Issue III, December 2026" aria-label="Browse Stacks, Issue III, December 2026, 28 pages">
-   <img loading="lazy" src="media/print/stacks.webp" width="1128" height="1450" alt="Stacks, Issue III, December 2026 cover">
-   <h3>Stacks, Issue III</h3>
-   <span>December 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/stacks.webp" width="1128" height="1450" alt="Stacks, Issue III, December 2026 cover"><h3>Stacks, Issue III</h3><span>December 2026</span>
+ </a>
   <a class="pdf" href="media/print/stacks.pdf" target="_blank" rel="noopener" aria-label="Open Stacks, Issue III, December 2026 as a PDF">Open PDF</a>
  </article></div>
 </section>
@@ -57,79 +57,59 @@
  <h2 id="fall-issues">Fall 2026 archive</h2>
  <div class="press archive" data-gallery><article class="issue">
   <a class="entry paper" href="media/print/dec-17.pdf" data-pages="8" data-caption="Year in Review, December 17, 2026" aria-label="Browse Year in Review, December 17, 2026, 8 pages">
-   <img loading="lazy" src="media/print/dec-17.webp" width="702" height="1450" alt="Year in Review, December 17, 2026 cover">
-   <h3>Year in Review</h3>
-   <span>December 17, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/dec-17.webp" width="702" height="1450" alt="Year in Review, December 17, 2026 cover"><h3>Year in Review</h3><span>December 17, 2026</span>
+ </a>
   <a class="pdf" href="media/print/dec-17.pdf" target="_blank" rel="noopener" aria-label="Open Year in Review, December 17, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/dec-03.pdf" data-pages="8" data-caption="The Daily Californian, December 3, 2026" aria-label="Browse The Daily Californian, December 3, 2026, 8 pages">
-   <img loading="lazy" src="media/print/dec-03.webp" width="702" height="1450" alt="The Daily Californian, December 3, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>December 3, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/dec-03.webp" width="702" height="1450" alt="The Daily Californian, December 3, 2026 cover"><h3>The Daily Californian</h3><span>December 3, 2026</span>
+ </a>
   <a class="pdf" href="media/print/dec-03.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, December 3, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/nov-25-regular.pdf" data-pages="8" data-caption="The Daily Californian, November 25, 2026" aria-label="Browse The Daily Californian, November 25, 2026, 8 pages">
-   <img loading="lazy" src="media/print/nov-25-regular.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>November 25, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/nov-25-regular.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover"><h3>The Daily Californian</h3><span>November 25, 2026</span>
+ </a>
   <a class="pdf" href="media/print/nov-25-regular.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, November 25, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/nov-21.pdf" data-pages="16" data-caption="Big Game Issue, November 21, 2026" aria-label="Browse Big Game Issue, November 21, 2026, 16 pages">
-   <img loading="lazy" src="media/print/nov-21.webp" width="702" height="1450" alt="Big Game Issue, November 21, 2026 cover">
-   <h3>Big Game Issue</h3>
-   <span>November 21, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/nov-21.webp" width="702" height="1450" alt="Big Game Issue, November 21, 2026 cover"><h3>Big Game Issue</h3><span>November 21, 2026</span>
+ </a>
   <a class="pdf" href="media/print/nov-21.pdf" target="_blank" rel="noopener" aria-label="Open Big Game Issue, November 21, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/oct-10.pdf" data-pages="8" data-caption="Gameday, October 10, 2026" aria-label="Browse Gameday, October 10, 2026, 8 pages">
-   <img loading="lazy" src="media/print/oct-10.webp" width="702" height="1450" alt="Gameday, October 10, 2026 cover">
-   <h3>Gameday</h3>
-   <span>October 10, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/oct-10.webp" width="702" height="1450" alt="Gameday, October 10, 2026 cover"><h3>Gameday</h3><span>October 10, 2026</span>
+ </a>
   <a class="pdf" href="media/print/oct-10.pdf" target="_blank" rel="noopener" aria-label="Open Gameday, October 10, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/sep-25.pdf" data-pages="8" data-caption="Gameday, September 25, 2026" aria-label="Browse Gameday, September 25, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-25.webp" width="702" height="1450" alt="Gameday, September 25, 2026 cover">
-   <h3>Gameday</h3>
-   <span>September 25, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/sep-25.webp" width="702" height="1450" alt="Gameday, September 25, 2026 cover"><h3>Gameday</h3><span>September 25, 2026</span>
+ </a>
   <a class="pdf" href="media/print/sep-25.pdf" target="_blank" rel="noopener" aria-label="Open Gameday, September 25, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/sep-17-regular.pdf" data-pages="8" data-caption="The Daily Californian, September 17, 2026" aria-label="Browse The Daily Californian, September 17, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-17-regular.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 17, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/sep-17-regular.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover"><h3>The Daily Californian</h3><span>September 17, 2026</span>
+ </a>
   <a class="pdf" href="media/print/sep-17-regular.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 17, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/sep-10.pdf" data-pages="8" data-caption="The Daily Californian, September 10, 2026" aria-label="Browse The Daily Californian, September 10, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-10.webp" width="702" height="1450" alt="The Daily Californian, September 10, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 10, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/sep-10.webp" width="702" height="1450" alt="The Daily Californian, September 10, 2026 cover"><h3>The Daily Californian</h3><span>September 10, 2026</span>
+ </a>
   <a class="pdf" href="media/print/sep-10.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 10, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/aug-27.pdf" data-pages="16" data-caption="Orientation Issue, August 27, 2026" aria-label="Browse Orientation Issue, August 27, 2026, 16 pages">
-   <img loading="lazy" src="media/print/aug-27.webp" width="702" height="1450" alt="Orientation Issue, August 27, 2026 cover">
-   <h3>Orientation Issue</h3>
-   <span>August 27, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/aug-27.webp" width="702" height="1450" alt="Orientation Issue, August 27, 2026 cover"><h3>Orientation Issue</h3><span>August 27, 2026</span>
+ </a>
   <a class="pdf" href="media/print/aug-27.pdf" target="_blank" rel="noopener" aria-label="Open Orientation Issue, August 27, 2026 as a PDF">Open PDF</a>
  </article><article class="issue">
   <a class="entry paper" href="media/print/aug-20.pdf" data-pages="8" data-caption="The Daily Californian, August 20, 2026" aria-label="Browse The Daily Californian, August 20, 2026, 8 pages">
-   <img loading="lazy" src="media/print/aug-20.webp" width="702" height="1450" alt="The Daily Californian, August 20, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>August 20, 2026</span>
-  </a>
+  <img loading="lazy" src="media/print/aug-20.webp" width="702" height="1450" alt="The Daily Californian, August 20, 2026 cover"><h3>The Daily Californian</h3><span>August 20, 2026</span>
+ </a>
   <a class="pdf" href="media/print/aug-20.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, August 20, 2026 as a PDF">Open PDF</a>
  </article></div>
 </section></main><footer id="contact">
  <div class="contact-top"><div><h2>Contact</h2>
- <a href="mailto:hayesg10@berkeley.edu" class="mail">hayesg10@berkeley.edu</a></div>
- <div class="social"><a href="https://www.instagram.com/hayesgabourymedia/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/hayesgaboury" target="_blank" rel="noopener">X</a><a href="https://www.youtube.com/@hayesgabourymedia" target="_blank" rel="noopener">YouTube</a><a href="https://www.dailycal.org/users/profile/hayes%20gaboury/" target="_blank" rel="noopener">The Daily Californian</a></div></div>
+ <a href="mailto:hgaboury10@gmail.com" class="mail">hgaboury10@gmail.com</a></div>
+ <div class="social"><a href="https://www.instagram.com/hayesgabourymedia/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/hayes-gaboury-4703382b3/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/hayesgaboury" target="_blank" rel="noopener">X</a><a href="https://www.youtube.com/@hayesgabourymedia" target="_blank" rel="noopener">YouTube</a><a href="https://www.dailycal.org/users/profile/hayes%20gaboury/" target="_blank" rel="noopener">The Daily Californian</a></div></div>
  <div class="foot"><span>© Hayes Gaboury</span><a href="#top">Back to top</a></div>
  </footer></div><dialog aria-label="Media viewer" id="viewer"><div class="viewer-inner">
  <button class="close" aria-label="Close" autofocus><svg aria-hidden="true" class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 16 16M20 4 4 20"/></svg></button>

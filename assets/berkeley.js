@@ -258,7 +258,7 @@ const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
 let entry,middle,seat,turns,cell
-const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:4650,leave:2150,sit:185}
+const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:1000,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
 function measure(){
  const bounds=track.getBoundingClientRect()

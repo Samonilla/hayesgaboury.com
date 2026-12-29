@@ -5,7 +5,15 @@
 <meta property="og:title" content="Hayes Gaboury | Photography, video and print"><meta property="og:description" content="Hayes Gaboury is a photographer and filmmaker in Berkeley, California. He is the Creative Director at The Daily Californian.">
 <meta property="og:image" content="https://hayesgaboury.com/media/photos/football/50-1440.webp">
 <link rel="icon" href="assets/camera.svg" type="image/svg+xml">
-<script>try{if((localStorage.getItem('hg-mode')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark')document.documentElement.dataset.mode='dark'}catch{}document.documentElement.classList.add('js')</script>
+<script>
+document.documentElement.classList.add('js')
+try{
+ const internal=document.referrer && new URL(document.referrer).origin===location.origin
+ const reload=performance.getEntriesByType('navigation')[0]?.type==='reload'
+ if(!internal||reload)sessionStorage.removeItem('hg-mode')
+ else if(sessionStorage.getItem('hg-mode')==='dark')document.documentElement.dataset.mode='dark'
+}catch{}
+</script>
 <link rel="preload" href="fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script>
 <link rel="preload" href="assets/hayes.png" as="image"><script defer src="assets/berkeley.js"></script><script defer src="assets/optics.js"></script>
@@ -46,65 +54,44 @@
 </section>
 <section class="selection" id="work">
  <div class="section-head"><h2>Selected work</h2><div class="filters" role="group" aria-label="Filter work"><button data-filter="all" aria-pressed="true">All</button><button data-filter="photography" aria-pressed="false">Photography</button><button data-filter="video" aria-pressed="false">Video</button><button data-filter="print" aria-pressed="false">Print</button></div></div>
- <div class="selected" data-gallery><a class="entry photo " href="media/photos/basketball/16-2400.webp" data-width="2400" data-kind="basketball" data-caption="Cal and UCLA players reach for the ball under the basket.">
- <span class="crop"><img src="media/photos/basketball/16-640.webp" srcset="media/photos/basketball/16-640.webp 640w, media/photos/basketball/16-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 29vw" alt="Cal and UCLA players reach for the ball under the basket." width="1440" height="960" loading="lazy"></span></a><div class="entry movie sample" data-kind="travel" data-caption="A trip through France">
- <a class="movie-link" href="media/films/france.mp4" aria-label="Play A trip through France, 0:28">
- <span class="crop"><img src="media/posters/01-small.webp" loading="lazy" alt=""><span class="play"><svg aria-hidden="true" class="icon " viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 6h8v1h-8zM0 7h6v1h-6zM0 8h4v1h-4zM0 9h2v1h-2z"/></svg></span><span class="runtime">0:28</span></span>
- <span class="movie-label">A trip through France</span></a>
- <button class="sound" type="button" aria-label="Mute videos" hidden>
- <svg aria-hidden="true" class="icon audible" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM10 0h1v1h-1zM4 1h2v1h-2zM11 1h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM9 3h1v1h-1zM12 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM4 7h2v1h-2zM11 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1z"/></svg><svg aria-hidden="true" class="icon silent" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM4 1h2v1h-2zM8 1h1v1h-1zM12 1h1v1h-1zM3 2h3v1h-3zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM10 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg>
- </button></div><a class="entry photo " href="media/photos/football/48-2400.webp" data-width="2400" data-kind="football" data-caption="Two Cal teammates stand together under the stadium lights.">
- <span class="crop"><img src="media/photos/football/48-640.webp" srcset="media/photos/football/48-640.webp 640w, media/photos/football/48-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 29vw" alt="Two Cal teammates stand together under the stadium lights." width="1440" height="1722" loading="lazy"></span></a><a class="entry photo " href="media/photos/portraits/01-2400.webp" data-width="1616" data-kind="portraits" data-caption="A musician sits with a guitar in front of a wall of instruments.">
- <span class="crop"><img src="media/photos/portraits/01-640.webp" srcset="media/photos/portraits/01-640.webp 534w, media/photos/portraits/01-1440.webp 1201w" sizes="(max-width: 760px) 89vw, 29vw" alt="A musician sits with a guitar in front of a wall of instruments." width="1201" height="1814" loading="lazy"></span></a><a class="entry photo " href="media/photos/news/49-2400.webp" data-width="2400" data-kind="news" data-caption="A crowd fills the plaza in front of Sproul Hall.">
- <span class="crop"><img src="media/photos/news/49-640.webp" srcset="media/photos/news/49-640.webp 640w, media/photos/news/49-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 29vw" alt="A crowd fills the plaza in front of Sproul Hall." width="1440" height="960" loading="lazy"></span></a><div class="entry movie sample" data-kind="football" data-caption="Cal vs. Stanford">
+ <div class="selected" data-gallery data-selection="all"><a class="entry photo " href="media/photos/basketball/16-2400.webp" data-width="2400" data-kind="basketball" data-caption="Cal and UCLA players reach for the ball under the basket.">
+ <span class="crop"><img src="media/photos/basketball/16-640.webp" srcset="media/photos/basketball/16-640.webp 640w, media/photos/basketball/16-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 36vw" alt="Cal and UCLA players reach for the ball under the basket." width="1440" height="960" loading="lazy"></span></a><a class="entry paper" href="media/print/stacks.pdf" data-pages="28" data-caption="Stacks, Issue III, December 2026" aria-label="Browse Stacks, Issue III, December 2026, 28 pages">
+  <span class="crop"><img loading="lazy" src="media/print/stacks.webp" width="1128" height="1450" alt="Stacks, Issue III, December 2026 cover"></span>
+ </a><div class="entry movie sample" data-kind="football" data-caption="Cal vs. Stanford">
  <a class="movie-link" href="media/films/big-game.mp4" aria-label="Play Cal vs. Stanford, 1:05">
  <span class="crop"><img src="media/posters/05-small.webp" loading="lazy" alt=""><span class="play"><svg aria-hidden="true" class="icon " viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 6h8v1h-8zM0 7h6v1h-6zM0 8h4v1h-4zM0 9h2v1h-2z"/></svg></span><span class="runtime">1:05</span></span>
  <span class="movie-label">Cal vs. Stanford</span></a>
  <button class="sound" type="button" aria-label="Mute videos" hidden>
  <svg aria-hidden="true" class="icon audible" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM10 0h1v1h-1zM4 1h2v1h-2zM11 1h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM9 3h1v1h-1zM12 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM4 7h2v1h-2zM11 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1z"/></svg><svg aria-hidden="true" class="icon silent" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM4 1h2v1h-2zM8 1h1v1h-1zM12 1h1v1h-1zM3 2h3v1h-3zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM10 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg>
- </button></div><a class="entry photo " href="media/photos/basketball/24-2400.webp" data-width="2400" data-kind="basketball" data-caption="A Cal basketball player looks across the court.">
- <span class="crop"><img src="media/photos/basketball/24-640.webp" srcset="media/photos/basketball/24-640.webp 640w, media/photos/basketball/24-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 29vw" alt="A Cal basketball player looks across the court." width="1440" height="960" loading="lazy"></span></a><div class="entry movie sample" data-kind="news" data-caption="Congressional hearing recap">
+ </button></div><a class="entry photo " href="media/photos/football/48-2400.webp" data-width="2400" data-kind="football" data-caption="Two Cal teammates stand together under the stadium lights.">
+ <span class="crop"><img src="media/photos/football/48-640.webp" srcset="media/photos/football/48-640.webp 640w, media/photos/football/48-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 36vw" alt="Two Cal teammates stand together under the stadium lights." width="1440" height="1722" loading="lazy"></span></a><div class="entry movie sample" data-kind="news" data-caption="Congressional hearing recap">
  <a class="movie-link" href="media/films/hearing.mp4" aria-label="Play Congressional hearing recap, 5:39">
  <span class="crop"><img src="media/posters/10-small.webp" loading="lazy" alt=""><span class="play"><svg aria-hidden="true" class="icon " viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 6h8v1h-8zM0 7h6v1h-6zM0 8h4v1h-4zM0 9h2v1h-2z"/></svg></span><span class="runtime">5:39</span></span>
  <span class="movie-label">Congressional hearing recap</span></a>
  <button class="sound" type="button" aria-label="Mute videos" hidden>
  <svg aria-hidden="true" class="icon audible" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM10 0h1v1h-1zM4 1h2v1h-2zM11 1h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM9 3h1v1h-1zM12 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM4 7h2v1h-2zM11 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1z"/></svg><svg aria-hidden="true" class="icon silent" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM4 1h2v1h-2zM8 1h1v1h-1zM12 1h1v1h-1zM3 2h3v1h-3zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM10 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg>
- </button></div><a class="entry photo " href="media/photos/football/30-2400.webp" data-width="2400" data-kind="football" data-caption="A reporter interviews a Cal player in a crowd of fans.">
- <span class="crop"><img src="media/photos/football/30-640.webp" srcset="media/photos/football/30-640.webp 640w, media/photos/football/30-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 29vw" alt="A reporter interviews a Cal player in a crowd of fans." width="1440" height="960" loading="lazy"></span></a></div>
- <div class="press featured-print" data-gallery><article class="issue">
-  <a class="entry paper" href="media/print/sep-03.pdf" data-pages="8" data-caption="The Daily Californian, September 3, 2026" aria-label="Browse The Daily Californian, September 3, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-03.webp" width="702" height="1450" alt="The Daily Californian, September 3, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 3, 2026</span>
-  </a>
-  <a class="pdf" href="media/print/sep-03.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 3, 2026 as a PDF">Open PDF</a>
- </article><article class="issue">
-  <a class="entry paper" href="media/print/sep-17.pdf" data-pages="8" data-caption="The Daily Californian, September 17, 2026" aria-label="Browse The Daily Californian, September 17, 2026, 8 pages">
-   <img loading="lazy" src="media/print/sep-17.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>September 17, 2026</span>
-  </a>
-  <a class="pdf" href="media/print/sep-17.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, September 17, 2026 as a PDF">Open PDF</a>
- </article><article class="issue">
-  <a class="entry paper" href="media/print/nov-25.pdf" data-pages="8" data-caption="The Daily Californian, November 25, 2026" aria-label="Browse The Daily Californian, November 25, 2026, 8 pages">
-   <img loading="lazy" src="media/print/nov-25.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover">
-   <h3>The Daily Californian</h3>
-   <span>November 25, 2026</span>
-  </a>
-  <a class="pdf" href="media/print/nov-25.pdf" target="_blank" rel="noopener" aria-label="Open The Daily Californian, November 25, 2026 as a PDF">Open PDF</a>
- </article><article class="issue">
-  <a class="entry paper" href="media/print/stacks.pdf" data-pages="28" data-caption="Stacks, Issue III, December 2026" aria-label="Browse Stacks, Issue III, December 2026, 28 pages">
-   <img loading="lazy" src="media/print/stacks.webp" width="1128" height="1450" alt="Stacks, Issue III, December 2026 cover">
-   <h3>Stacks, Issue III</h3>
-   <span>December 2026</span>
-  </a>
-  <a class="pdf" href="media/print/stacks.pdf" target="_blank" rel="noopener" aria-label="Open Stacks, Issue III, December 2026 as a PDF">Open PDF</a>
- </article></div>
+ </button></div><a class="entry photo " href="media/photos/news/49-2400.webp" data-width="2400" data-kind="news" data-caption="A crowd fills the plaza in front of Sproul Hall.">
+ <span class="crop"><img src="media/photos/news/49-640.webp" srcset="media/photos/news/49-640.webp 640w, media/photos/news/49-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 36vw" alt="A crowd fills the plaza in front of Sproul Hall." width="1440" height="960" loading="lazy"></span></a><a class="entry paper" href="media/print/sep-03.pdf" data-pages="8" data-caption="The Daily Californian, September 3, 2026" aria-label="Browse The Daily Californian, September 3, 2026, 8 pages">
+  <span class="crop"><img loading="lazy" src="media/print/sep-03.webp" width="702" height="1450" alt="The Daily Californian, September 3, 2026 cover"></span>
+ </a><div class="entry movie sample" data-kind="travel" data-caption="A trip through France">
+ <a class="movie-link" href="media/films/france.mp4" aria-label="Play A trip through France, 0:28">
+ <span class="crop"><img src="media/posters/01-small.webp" loading="lazy" alt=""><span class="play"><svg aria-hidden="true" class="icon " viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 6h8v1h-8zM0 7h6v1h-6zM0 8h4v1h-4zM0 9h2v1h-2z"/></svg></span><span class="runtime">0:28</span></span>
+ <span class="movie-label">A trip through France</span></a>
+ <button class="sound" type="button" aria-label="Mute videos" hidden>
+ <svg aria-hidden="true" class="icon audible" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM10 0h1v1h-1zM4 1h2v1h-2zM11 1h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM9 3h1v1h-1zM12 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM4 7h2v1h-2zM11 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1z"/></svg><svg aria-hidden="true" class="icon silent" viewBox="0 0 13 9" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM4 1h2v1h-2zM8 1h1v1h-1zM12 1h1v1h-1zM3 2h3v1h-3zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h6v1h-6zM10 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM12 5h1v1h-1zM3 6h3v1h-3zM4 7h2v1h-2zM5 8h1v1h-1z"/></svg>
+ </button></div><a class="entry paper" href="media/print/nov-25.pdf" data-pages="8" data-caption="The Daily Californian, November 25, 2026" aria-label="Browse The Daily Californian, November 25, 2026, 8 pages">
+  <span class="crop"><img loading="lazy" src="media/print/nov-25.webp" width="702" height="1450" alt="The Daily Californian, November 25, 2026 cover"></span>
+ </a><a class="entry photo " href="media/photos/portraits/01-2400.webp" data-width="1616" data-kind="portraits" data-caption="A musician sits with a guitar in front of a wall of instruments.">
+ <span class="crop"><img src="media/photos/portraits/01-640.webp" srcset="media/photos/portraits/01-640.webp 534w, media/photos/portraits/01-1440.webp 1201w" sizes="(max-width: 760px) 89vw, 36vw" alt="A musician sits with a guitar in front of a wall of instruments." width="1201" height="1814" loading="lazy"></span></a><a class="entry paper" href="media/print/sep-17.pdf" data-pages="8" data-caption="The Daily Californian, September 17, 2026" aria-label="Browse The Daily Californian, September 17, 2026, 8 pages">
+  <span class="crop"><img loading="lazy" src="media/print/sep-17.webp" width="702" height="1450" alt="The Daily Californian, September 17, 2026 cover"></span>
+ </a><a class="entry photo " href="media/photos/basketball/24-2400.webp" data-width="2400" data-kind="basketball" data-caption="A Cal basketball player looks across the court.">
+ <span class="crop"><img src="media/photos/basketball/24-640.webp" srcset="media/photos/basketball/24-640.webp 640w, media/photos/basketball/24-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 36vw" alt="A Cal basketball player looks across the court." width="1440" height="960" loading="lazy"></span></a><a class="entry photo " href="media/photos/football/30-2400.webp" data-width="2400" data-kind="football" data-caption="A reporter interviews a Cal player in a crowd of fans.">
+ <span class="crop"><img src="media/photos/football/30-640.webp" srcset="media/photos/football/30-640.webp 640w, media/photos/football/30-1440.webp 1440w" sizes="(max-width: 760px) 89vw, 36vw" alt="A reporter interviews a Cal player in a crowd of fans." width="1440" height="960" loading="lazy"></span></a></div>
  <div class="more"><a href="photography.html">All photographs</a><a href="video.html">All videos</a><a href="print.html">Print design</a></div>
 </section></main><footer id="contact">
  <div class="contact-top"><div><h2>Contact</h2>
- <a href="mailto:hayesg10@berkeley.edu" class="mail">hayesg10@berkeley.edu</a></div>
- <div class="social"><a href="https://www.instagram.com/hayesgabourymedia/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/hayesgaboury" target="_blank" rel="noopener">X</a><a href="https://www.youtube.com/@hayesgabourymedia" target="_blank" rel="noopener">YouTube</a><a href="https://www.dailycal.org/users/profile/hayes%20gaboury/" target="_blank" rel="noopener">The Daily Californian</a></div></div>
+ <a href="mailto:hgaboury10@gmail.com" class="mail">hgaboury10@gmail.com</a></div>
+ <div class="social"><a href="https://www.instagram.com/hayesgabourymedia/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/hayes-gaboury-4703382b3/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/hayesgaboury" target="_blank" rel="noopener">X</a><a href="https://www.youtube.com/@hayesgabourymedia" target="_blank" rel="noopener">YouTube</a><a href="https://www.dailycal.org/users/profile/hayes%20gaboury/" target="_blank" rel="noopener">The Daily Californian</a></div></div>
  <div class="foot"><span>© Hayes Gaboury</span><a href="#top">Back to top</a></div>
  </footer></div><dialog aria-label="Media viewer" id="viewer"><div class="viewer-inner">
  <button class="close" aria-label="Close" autofocus><svg aria-hidden="true" class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 16 16M20 4 4 20"/></svg></button>
