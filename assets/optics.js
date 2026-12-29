@@ -10,7 +10,7 @@ const mask=new Uint8Array(W*H)
 const {sin,cos,hypot,sqrt,abs,min,max,floor,round}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
 const ease=x=>x*x*(3-2*x)
-const layers=[
+const telephoto=[
  // mount, rotating collar, range window, zoom, function ring, focus and front element
  [-103,-96,29,'steel',0],[-96,-91,32,'grip',0],[-91,-85,33,'silver',1],
  [-85,-82,34,'green',1],[-82,-63,36,'silver',1],[-63,-60,36,'black',2],
@@ -20,26 +20,73 @@ const layers=[
  [73,81,45,'silver',6],[81,86,45,'green',7],[86,93,45,'silver',7],
  [93,96,42,'glass',8],[96,103,46,'rim',9]
 ]
+// Keep each section on the same moving ring across all three lenses and the UFO.
+function profile(start,rows){
+ return rows.map(([end,r,material],j)=>{
+   const section=[start,end,r,material,telephoto[j][4]]
+   start=end
+   return section
+ })
+}
+const wide=profile(-46,[
+ [-42,28,'steel'],[-40,31,'black'],[-38,32,'matte'],[-36,33,'black'],
+ [-23,34,'window'],[-22,35,'black'],[-20,36,'matte'],[-11,36,'grip'],
+ [-9,37,'black'],[-3,38,'scale'],[-1,39,'black'],[19,40,'coarse'],
+ [21,40,'black'],[24,41,'gold'],[26,41,'black'],[33,41,'matte'],
+ [35,41,'black'],[38,41,'matte'],[41,39,'glass'],[45,42,'rim']
+])
+const standard=profile(-66,[
+ [-61,30,'steel'],[-59,32,'black'],[-54,34,'mount'],[-52,35,'black'],
+ [-32,35,'panel'],[-29,36,'black'],[-24,38,'ticks'],[5,41,'grip'],
+ [8,41,'black'],[13,42,'matte'],[15,42,'black'],[34,43,'grip'],
+ [37,43,'black'],[46,43,'knurl'],[48,43,'black'],[52,43,'red'],
+ [54,43,'black'],[59,43,'matte'],[62,41,'glass'],[66,44,'rim']
+])
 function shades(list){
  return list.split(' ').map(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)))
 }
 const day=shades('151310 262320 403d37 646157 8C886B b8b8a5 ddded1 f9faf1 ffffff 07342c 00533f 047C58 27af80 6eebbd b2ffe4 071315 142830')
 const night=shades('010609 061523 102837 155070 39829a 6bb0b5 afdfde e1f4ee ffffff 032044 003f78 006dc2 00b7d2 38ead3 afffff 010917 001c31 773111 d56018 ffa343 ffe7b9')
+// Barrel tones, coated glass, aperture shadows, then the engraved trim.
+const graphite='0b0c10 191a20 2a2b30 404147 575961 848894 c5c6c9 efede8 ffffff '
+const moonlit='040910 111b29 203145 344c61 50718a 81a1b3 bbd0e0 e5f4fc ffffff '
+const amber='4c1b19 873419 bf501c f38c27 ffc363 ffe7ad 120e14 30121b 805119 be8538 efba59 ffe59c'
+const violet='231853 36319c 484cdb 6b7bff ada1ff d3eaff 090822 141438 771426 bd1931 fa2f40 ff6861'
+const lenses=[
+ {name:'70–200 mm',layers:telephoto,turn:.695,glass:.735,day,night},
+ {name:'Canon EF-S 10–22 mm f/3.5–4.5',layers:wide,turn:.54,glass:.625,
+  day:shades(graphite+amber),night:shades(moonlit+amber)},
+ {name:'Canon RF 24–70 mm f/2.8',layers:standard,turn:.61,glass:.872,
+  day:shades(graphite+violet),night:shades(moonlit+violet)}
+]
 const hash=(x,y)=>((Math.imul(x,32719)^Math.imul(y,18937)^Math.imul(x*y,197))>>>2)%997/997
 const silver=[3,4,5,6,7,7,8,8,7,7,6,6,6,6,6,5,5,5,4,4,4,3,4,5]
 const rubber=[0,1,2,2,3,3,4,4,3,3,3,2,2,2,2,1,1,1,1,0,0,1,2,2]
 const glass=[15,15,16,16,9,9,10,9,16,16,10,11,10,9,16,15]
-function optic(s,t,angle,spin){
-  // Emerald or cobalt anti-reflective coating, with a moving specular reflection.
+function optic(s,t,angle,spin,lens){
   const rr=hypot(s,t)
   if(rr>.98)return 0
-  if(rr>.91)return t>0?3:1
-  if(rr>.885)return t>-.35?0:5
-  if(rr>.84)return t>.45?4:1
-  if(rr>.807)return t>.25?12:0
-  if(rr>.765)return 0
-  s=(s+.035)/.735
-  t=t/.735
+  if(lens.layers===wide){
+    // Deep recessed glass, concentric ridges and markings on the retaining ring.
+    if(rr>.925)return t>0?3:1
+    if(rr>.885)return 0
+    if(rr>.795){
+      const a=Math.atan2(t,s)-spin
+      return abs(sin(a*2))>.78&&sin(a*68)>.03?6:2
+    }
+    if(rr>.66)return rr>.74||t<0?0:3
+  }else if(lens.layers===standard){
+    if(rr>.94)return t>.2?4:2
+    if(rr>.89)return 0
+  }else{
+    if(rr>.91)return t>0?3:1
+    if(rr>.885)return t>-.35?0:5
+    if(rr>.84)return t>.45?4:1
+    if(rr>.807)return t>.25?12:0
+    if(rr>.765)return 0
+  }
+  s=(s+.035)/lens.glass
+  t=t/lens.glass
   const dist=hypot(s,t),a=Math.atan2(t,s)
   let k=glass[min(15,floor(dist*16))]
   if(dist>.97)k=15
@@ -63,13 +110,43 @@ function barrel(kind,u,t,r,depth,dither,spin){
  const band=clamp(floor((t+1)*12+dither*.34),0,23),tone=silver[band]
  // Keep highlights in world space while the grips, switches and badge turn.
  const azimuth=Math.asin(t)-spin
- if(kind==='grip'){
-   const rib=(azimuth*64/(2*Math.PI)+96)%1
+ if(kind==='grip'||kind==='coarse'){
+   const rib=(azimuth*(kind==='coarse'?44:64)/(2*Math.PI)+96)%1
    return rib>.77?0:rib>.46?max(1,rubber[band]-1):rib>.28?rubber[band]+1:rubber[band]
  }
  if(kind==='black'||kind==='rim')return rubber[band]
  if(kind==='green')return tone>=7?13:tone>=5?11:tone>=4?10:9
  if(kind==='steel')return tone-2
+ if(kind==='red')return tone>=7?20:tone>=5?19:tone>=4?18:17
+ if(kind==='gold')return cos(azimuth*84)>.52?17:tone>=7?20:tone>=5?19:18
+ const matte=max(1,tone-4)
+ if(kind==='knurl'){
+   const cross=cos(azimuth*64)*cos(u*depth*1.7)
+   return cross<-.3?0:cross>.3?matte+1:matte-1
+ }
+ if(kind==='scale'||kind==='ticks'){
+   const mark=cos(azimuth*20)>.94&&u<.75||cos(azimuth*80)>.86&&u<.31
+   return kind==='scale'?(mark?0:tone-1):(mark?6:matte)
+ }
+ if(kind==='matte')return matte
+ if(kind==='mount')return cos(azimuth)>.998?19:matte
+ if(kind==='panel'||kind==='window'){
+   const y=sin(azimuth)*r
+   if(cos(azimuth)<0||u<.16||u>.84)return matte
+   if(kind==='window'&&abs(y+12)<10){
+     if(abs(y+12)>8||u<.27||u>.73)return 1
+     return abs(y+12)<1?19:cos(y*1.5)>.72?6:0
+   }
+   if(kind==='panel'&&abs(y+14)<9){
+     if(abs(y+14)>7||u<.25||u>.75)return 0
+     return abs(y+14)<2?1:u<.5?4:2
+   }
+   if(y>2&&y<19&&cos(y*1.6)>-.25){
+     if(u>.33&&u<.53)return 7
+     if(u>.62&&u<.75&&y<15)return 5
+   }
+   return matte
+ }
  if(cos(azimuth)<0)return tone
  t=sin(azimuth)
  if(kind==='switch'&&u>.13&&u<.84){
@@ -120,18 +197,30 @@ function saucer(j,t,u,front,spin){
  if(front)return 3
  return clamp(silver[stripe]-(j>10?2:1)+(t>.37&&t<.57?2:0),2,8)
 }
-function render(amount,spin,form=0){
- const pal=form>.45?chrome:document.documentElement.dataset.mode==='dark'?night:day
+const mix=(a,b,t)=>a+(b-a)*t
+function render({from,to,blend,lens},amount,spin,form=0){
+ const dark=document.documentElement.dataset.mode==='dark'
+ const mode=dark?'night':'day'
+ let pal=lens[mode]
+ if(form>.45)pal=chrome
+ else if(blend>0&&blend<1){
+   pal=pal.map((color,i)=>{
+     const a=from[mode][i]||color,b=to[mode][i]||color
+     return a.map((v,c)=>round(mix(v,b[c],blend)))
+   })
+ }
  const pixels=picture.data
  pixels.fill(0)
  const yaw=sin(spin)
- const turn=(.695-.32*amount+.17*yaw)*(1-form)+form*.205,side=sqrt(1-turn*turn)
+ const face=mix(from.turn,to.turn,blend)
+ const turn=mix(face*(1-amount)+.375*amount+.17*yaw,.205,form),side=sqrt(1-turn*turn)
  const tilt=(.365-.17*amount+.12*sin(2*spin))*(1-form)+form*Math.PI/2,C=cos(tilt),S=sin(tilt)
- const pieces=layers.map(([a,b,r,mat,id],j)=>{
+ const pieces=lens.layers.map(([,,,mat,id],j)=>{
+   const start=from.layers[j],end=to.layers[j]
+   const a=mix(start[0],end[0],blend),b=mix(start[1],end[1],blend),r=mix(start[2],end[2],blend)
    const shift=amount*(id-4.5)*(22+8*amount)
    const scale=1+(a+shift)*.00091*(1-.94*amount)
-   const mix=(from,to)=>from*(1-form)+to*form
-   return [mix(a+shift,j?hull[j-1][0]:-49)*side,mix(b+shift,hull[j][0])*side,mix(r*scale,hull[j][1]),mat]
+   return [mix(a+shift,j?hull[j-1][0]:-49,form)*side,mix(b+shift,hull[j][0],form)*side,mix(r*scale,hull[j][1],form),mat]
  })
  let left=1e4,right=-1e4,top=1e4,bottom=-1e4
  for(const [a,b,r] of pieces){
@@ -169,19 +258,19 @@ function render(amount,spin,form=0){
        if(form>.6)k=line&&j>=6?0:saucer(j,t,coord,front,spin)
        else if(line)k=0
        else if(front){
-         if(mat==='rim'||mat==='glass')k=optic((u-b)/turn/r,t,yaw,spin)
+         if(mat==='rim'||mat==='glass')k=optic((u-b)/turn/r,t,yaw,spin,lens)
          else if(radius<r*.58)k=radius<r*.47?9:0
          else k=t>0?2:1
        }else k=barrel(mat,coord,t,r,width,dither,spin)
-       if(mat==='green'&&pal===night&&k>=9)k=17+Math.min(3,k-9)
+       if(mat==='green'&&dark&&form<=.45&&k>=9)k=17+Math.min(3,k-9)
        if(wire>0){
          const hollow=front&&radius<r*.61
          const seam=front?abs(radius-r*.64)<edge:abs(s-b)<edge||abs(v)%9<edge*.5&&width>8
          const dissolve=.76*random+.24*px/W
          if(wire>dissolve){
-           if(line||seam)k=pal===night?(mat==='green'?14:13):(mat==='green'?11:9)
+           if(line||seam)k=dark?(mat==='green'?14:13):(mat==='green'?11:9)
            else if(hollow||random<.63)continue
-           else k=pal===night?10:5
+           else k=dark?10:5
          }
        }
        dot(i,k)
@@ -195,7 +284,7 @@ function render(amount,spin,form=0){
      if(mask[n])continue
      const edge=mask[n-1]||mask[n+1]||mask[n-W]||mask[n+W]
      const rim=mask[n-2]||mask[n+2]||mask[n-2*W]||mask[n+2*W]||mask[n-W+1]||mask[n+W-1]||mask[n-W-1]||mask[n+W+1]
-     if(edge||rim&&wire<.22)dot(4*n,edge||pal===day?0:5)
+     if(edge||rim&&wire<.22)dot(4*n,edge||(!dark&&form<=.45)?0:5)
    }
  }
  if(wire>.01&&wire<.98&&!reduced.matches){
@@ -208,26 +297,39 @@ function render(amount,spin,form=0){
  ctx.putImageData(picture,0,0)
 }
 
-// One full turn per cycle. Let the lens read as a whole before the rings
-// separate, dissolve into outlines and ease back into place.
+// Resize the rings and shift the coating while the sections are separated.
+// Keep this clock frozen during a flight so the same lens returns.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const viewer=document.querySelector('#viewer')
 const period=10000,interval=1000/24
 let elapsed=0,last=null,raf=0,visible=false,flying=false
+function lensState(){
+ const index=floor(elapsed/period),t=elapsed/period-index
+ const from=lenses[index],to=lenses[(index+1)%lenses.length]
+ const spread=ease(clamp((t-.27)/.24))*ease(clamp((.79-t)/.24))
+ const blend=ease(clamp((t-.43)/.20))
+ return {from,to,spread,blend,lens:blend<.5?from:to,spin:t*Math.PI*2}
+}
 function paint(){
  if(flying)return
- const t=elapsed/period
- const spread=ease(clamp((t-.27)/.24))*ease(clamp((.79-t)/.24))
- render(spread,t*Math.PI*2)
+ const state=lensState()
+ if(view.dataset.lens!==state.lens.name){
+   view.dataset.lens=state.lens.name
+   label()
+ }
+ render(state,state.spread,state.spin)
 }
 function tick(now){
  const dt=now-last
  if(dt>=interval){
-   elapsed=(elapsed+dt)%period
+   elapsed=(elapsed+dt)%(period*lenses.length)
    last=now
    paint()
  }
  raf=requestAnimationFrame(tick)
+}
+function label(){
+ view.setAttribute('aria-label',flying?'Double-click to end alien abduction':view.dataset.lens+' lens. Double-click to turn the lens into a spacecraft')
 }
 function sync(){
  const run=visible&&!document.hidden&&!viewer.open&&!reduced.matches&&!flying&&!document.documentElement.matches('.opening,.gravity-on,.bios-on')
@@ -238,7 +340,7 @@ function sync(){
    cancelAnimationFrame(raf)
    raf=0
  }
- view.setAttribute('aria-label',flying?'Double-click to end alien abduction':'Double-click to turn the lens into a spacecraft')
+ label()
 }
 view.disabled=false
 view.addEventListener('click',onClick)
@@ -258,12 +360,11 @@ host.classList.add('ready')
 return {
  fly(form,time,x,y,scale){
    if(!flying){flying=true;sync()}
-   const t=elapsed/period
-   const spread=ease(clamp((t-.27)/.24))*ease(clamp((.79-t)/.24))
+   const state=lensState()
    // Fan the groups apart before the long axis tips upright.
-   const open=spread*(1-form)+.38*sin(form*Math.PI)
+   const open=state.spread*(1-form)+.38*sin(form*Math.PI)
    // Three complete turns bring the rings back to the original angle.
-   render(min(1,open),(t+3*time/11.4)*Math.PI*2,form)
+   render(state,min(1,open),state.spin+6*Math.PI*time/11.4,form)
    canvas.style.transform='translate('+round(x)+'px,'+round(y)+'px) scale('+scale+')'
  },
  restore(){
