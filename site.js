@@ -10,9 +10,9 @@ function syncTheme(){
   wiki.textContent=classic?'exit wiki':'wiki'
   wiki.title=classic?'Return to light mode':'Use the wiki theme'
 }
-function setMode(mode){
+function setMode(mode,remember=true){
   root.dataset.mode=mode
-  try {sessionStorage.setItem('hg-mode',mode)} catch {}
+  if(remember)try {sessionStorage.setItem('hg-mode',mode)} catch {}
   syncTheme()
 }
 syncTheme()
@@ -74,7 +74,7 @@ function rememberSound(silent){
 function setupPreviews(){
   if(!soundButtons.length)return ()=>{}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  const song=one('.stage audio')
+  const songs=many('.stage audio')
   const clip=document.createElement('video')
   clip.loop=true
   clip.playsInline=true
@@ -110,7 +110,7 @@ function setupPreviews(){
   }
   restoreSound()
   // Keep hover previews from talking over the hidden performance.
-  song?.addEventListener('play',stop)
+  for(const song of songs)song.addEventListener('play',stop)
   window.addEventListener('pageshow',event=>{if(event.persisted)restoreSound()})
   for(const button of soundButtons){
     const card=button.closest('.movie')
@@ -127,7 +127,7 @@ function setupPreviews(){
       if(current||timer||event.pointerType!=='mouse'||reduce.matches||viewer.open||document.hidden)return
       timer=setTimeout(()=>{
         timer=null
-        if(card.hidden||viewer.open||document.hidden||(song&&!song.paused)||!card.matches(':hover'))return
+        if(card.hidden||viewer.open||document.hidden||songs.some(song=>!song.paused)||!card.matches(':hover'))return
         current=card
         clip.muted=muted
         clip.src=entryLink(card).href

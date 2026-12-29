@@ -2,11 +2,14 @@
 ;(()=>{
 const stage=document.querySelector('.stage'), canvas=stage.querySelector('.landscape')
 const scene=canvas.getContext('2d')
+const bayLabel=canvas.getAttribute('aria-label')
 const walker=stage.querySelector('.walker'),person=walker.querySelector('.photographer')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const {min,max,abs,floor,round,sin,cos,sqrt}=Math
 function draw(){
  const mode=document.documentElement.dataset.mode,night=mode==='dark'
+ const paris=document.documentElement.dataset.show==='jamais'
+ canvas.setAttribute('aria-label',paris?'The Eiffel Tower at sunset above the bay in pixel art':bayLabel)
  const rect=canvas.getBoundingClientRect()
  const mobile=rect.width<=760
  const unit=mode==='wiki'?min(1.55,max(1.12,rect.width/520)):mobile?2:max(2.3,min(3.25,rect.width/490))
@@ -26,6 +29,11 @@ function draw(){
   '#fff6d9','#dfd9b7','#bbb9a1','#87836d','#88b687','#477353','#047C58','#46a87e','#aece8f','#fff3bb'
  ]
  if(mode==='wiki')palette.splice(0,3,'#fff','#f1f4f6','#fafbfc')
+ if(paris)palette.splice(0,26,
+   '#e4c5df','#e7a8bd','#ffe7cc','#ee8a77','#fa9a65','#bb6379','#a95170','#854065',
+   '#a45468','#733e61','#473454','#9c5271','#733e60','#412743','#281c38','#26132c',
+   '#ffefab','#f69753','#ae5460','#834163','#cc7068','#302348','#56345b','#814561','#ec8170','#ffcb67'
+ )
  function block(x,y,width,height,k){
    scene.fillStyle=palette[k]
    scene.fillRect(round(x),round(y),round(width),round(height))
@@ -51,7 +59,27 @@ function draw(){
    block(x-23*size,y+2,20*size,1,night?2:1)
    block(x+6*size,y+3,18*size,1,night?2:1)
  }
- if(night){
+ const horizon=floorY-(mobile?29:24),sunX=round(w*(mobile?.15:.145))
+ if(paris){
+   // A stepped sunset with ordered two-tone transitions between color bands.
+   const ramp=palette.push('#e4c5df','#e8bfda','#efb8cd','#f9b0bb','#ffa5a7',
+     '#ff9b8d','#ff9473','#ff9f5d','#ffb35d','#ffcc78')-10
+   for(let y=0;y<horizon;y++){
+     const t=min(9,9*y/horizon),k=floor(t)
+     block(0,y,w,1,ramp+k)
+     if(k<9&&t-k>.84)for(let x=y%2;x<w;x+=2)point(x,y,ramp+k+1)
+   }
+   const r=mobile?14:16,sy=horizon-(mobile?19:10)
+   for(let j=-r;j<=r;j++){
+     const dx=round(sqrt(r*r-j*j))
+     if(j>2&&j%4===0)continue
+     block(sunX-dx,sy+j,2*dx+1,1,j<0?16:25)
+   }
+   for(const [dx,dy,n] of [[-25,-4,15],[11,-8,18],[-37,-2,17],[6,2,20],[23,0,14]]){
+     block(sunX+dx,sy+dy,n,1,dy<0?2:4)
+   }
+ }
+ if(night&&!paris){
    for(let i=0;i<w*h/495;i++){
      const x=floor(random()*w),y=floor(random()*(floorY-20))
      if(x>w*.04&&x<w*.54&&y>10&&y<floorY-45)continue
@@ -70,7 +98,6 @@ function draw(){
    bird(round(w*.517),h*.105)
    if(!mobile)bird(round(w*.534),h*.17)
  }
- const horizon=floorY-(mobile?29:24)
  function ridge(top,color){
    let n=0
    for(let i=0;i<w;i++){
@@ -82,11 +109,12 @@ function draw(){
      block(i,j+6+random()*3,1,6,color+1)
    }
  }
- ridge(q=>horizon-9-sin(q*19)*4+sin(q*52)*2-24*q**6-13*(1-q)**28,3)
- ridge(q=>horizon-4-sin(q*15+2)*4+sin(q*38)*2-20*q**5-10*(1-q)**23,5)
+ ridge(q=>horizon-9-sin(q*19)*4+sin(q*52)*2-(paris?5:24)*q**6-13*(1-q)**28,3)
+ ridge(q=>horizon-4-sin(q*15+2)*4+sin(q*38)*2-(paris?3:20)*q**5-10*(1-q)**23,5)
  // Bay, with alternating horizontal glints.
  block(0,horizon,w,floorY-horizon,night?8:4)
  for(let i=0;i<w/2;i++)block(random()*w,horizon+random()*14,2+random()*8,1,night?(i%5?9:6):(i%5?5:2))
+ if(paris)for(let i=0;i<13;i++)block(sunX-11+i%5*3,horizon+i,17-i,1,i%3?17:16)
  // Distant buildings and two bridge pylons.
  for(let i=0;i<w;){
    const hh=floor(2+random()*6+(i>w*.6?random()*6:0)),ww=round(2+random()*6)
@@ -109,7 +137,7 @@ function draw(){
    block(i-2,pier+3,5,1,10)
    point(i,pier-1,night?25:10)
  }
- if(night)for(let i=0;i<w*.3;i+=5)point(i,deck-1,25)
+ if(night||paris)for(let i=0;i<w*.3;i+=5)point(i,deck-1,25)
  // Facades of campus buildings stepped up the hillside.
  const towerX=round(w*(mobile?.851:.93))
  function hall(x,y,width){
@@ -122,7 +150,56 @@ function draw(){
      block(i,y+9,2,4,13)
    }
  }
- hall(towerX-39,horizon-3,29);hall(towerX-11,horizon-9,22);hall(towerX+12,horizon-12,34)
+ if(paris){
+   hall(towerX-47,horizon-3,25);hall(towerX+21,horizon-6,24)
+   eiffel(towerX,horizon-2)
+ }else{
+   hall(towerX-39,horizon-3,29);hall(towerX-11,horizon-9,22);hall(towerX+12,horizon-12,34)
+   campanile()
+ }
+ function eiffel(x,base){
+   const top=base-(mobile?79:94),height=base-top
+   const y=t=>top+round(t*height)
+   // Tapered riveted girders, cross braces and the arch under the first deck.
+   const tiers=[[.12,1,1],[.36,3,2],[.49,5,3],[.61,8,5],[.72,11,7],[.81,14,9],[.90,17,11],[1,22,15]]
+   for(const side of [-1,1]){
+     const X=a=>x+side*a
+     for(let i=1;i<tiers.length;i++){
+       const [t,a,b]=tiers[i-1],[u,c,d]=tiers[i],start=y(t),end=y(u)
+       line(X(a),start,X(c),end,14)
+       line(X(a-1),start,X(c-1),end,side<0?12:13)
+       line(X(b),start,X(d),end,14)
+       line(X(a),start,X(d),end,13)
+       line(X(b),start,X(c),end,13)
+       if(side<0)line(X(a+1),start,X(c+1),end,25)
+       if(i>3)line(X(c),end,X(d),end,15)
+     }
+     for(let i=0;i<=15;i++){
+       const yy=base-round(sqrt(225-i*i))
+       block(X(i),yy,1,2,14)
+       if(i%2===0)line(X(i),y(.81),X(i),yy,13)
+     }
+     block(X(19)-4,base-2,9,3,14)
+   }
+   for(let i=0;i<6;i++){
+     const a=y(.26+i*.06),b=y(.32+i*.06),r=1+floor(i*.6)
+     line(x-r,a,x+r,b,13);line(x+r,a,x-r,b,13)
+   }
+   for(const [level,span] of [[.12,3],[.61,10],[.80,16]]){
+     const py=y(level)
+     block(x-span,py-2,span*2+1,4,14)
+     block(x-span-1,py-2,span*2+3,1,13)
+     for(let i=1;i<2*span;i+=3)point(x-span+i,py-1,16)
+     block(x-span,py+1,span*2+1,1,12)
+   }
+   block(x-1,top+5,3,y(.12)-top-7,14)
+   block(x,top-1,1,7,14);point(x,top-2,16)
+   for(const [i,color] of ['#2b4593','#fff9e8','#e63642'].entries()){
+     scene.fillStyle=color
+     scene.fillRect(x+1+i*3,top+(i===2?1:0),3,5)
+   }
+ }
+ function campanile(){
  // Sather Tower. The green roof and four open arches sit above the clock.
  const cap=floorY-(mobile?96:94),tx=towerX
  block(tx,cap,1,7,13)
@@ -150,6 +227,7 @@ function draw(){
  block(tx-1,roof+15,1,3,13);block(tx-1,roof+17,3,1,13)
  block(tx-6,roof+22,13,1,19)
  for(let i=roof+25;i<horizon;i+=6)block(tx-1,i,1,3,19)
+ }
  // Trees have individually shaded clusters and a dithered lower edge.
  function leaves(x,y,r,light,mid,deep){
    for(let i=-r;i<=r;i++){
@@ -259,7 +337,7 @@ function draw(){
 const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
 const show=createPerformance(walker)
-const {song}=show
+let song=show.song
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
 let taps=0,tapTimer,playing=false
 let entry,middle,seat,turns,cell
@@ -268,6 +346,7 @@ const sequence=[...Object.keys(timing),'seated']
 function measure(){
  const bounds=track.getBoundingClientRect()
  cell=person.offsetWidth||chair.offsetWidth
+ show.measure(cell)
  const margin=document.documentElement.dataset.mode==='wiki'?0:bounds.left
  entry=-margin-cell/2
  middle=bounds.width/2
@@ -357,10 +436,9 @@ function setPhase(next){
 }
 function tick(){
  clearTimeout(timer)
- const inView=!paused&&!document.hidden&&!dialog.open&&visible
+ const inView=!paused&&!document.hidden&&!dialog.open&&visible&&!document.documentElement.classList.contains('opening')
  if(phase==='rap'){
-   // Start synchronously on the third tap. A stalled audio stream holds
-   // its exact pose and lyric, independent of the browser's timer rate.
+   // A stalled audio stream holds its exact pose and lyric.
    if(playing!==inView){
      playing=inView
      if(!playing)song.pause()
@@ -393,21 +471,35 @@ function start(next){
  setPhase(next)
  tick()
 }
-// A second tap extends the window once. A third wins before the single
-// click can move Hayes out from underneath the pointer.
+// Keep the seat still while the visitor is tapping. Prime the delayed
+// actions during a real gesture so they can play sound on touch devices.
+function perform(french){
+ song=show.select(french)
+ start('rap')
+}
 function tapSeat(){
  clearTimeout(tapTimer)
  taps++
- if(taps===3){start('rap');return}
- if(taps===1&&!reduce.matches){
-   // Authorize the delayed cartwheel sound within the original gesture.
-   cheer.play().catch(()=>{})
-   cheer.pause()
-   cheer.currentTime=0
+ if(taps===4){perform(true);return}
+ if(taps===3||taps===1&&!reduce.matches){
+   const sound=taps===3?walker.querySelector('audio'):cheer
+   sound.play().catch(()=>{})
+   sound.pause()
+   sound.currentTime=0
  }
- tapTimer=setTimeout(()=>start(reduce.matches?'gone':'cartwheel'),350)
+ tapTimer=setTimeout(()=>{
+   if(taps===3)perform(false)
+   else start(reduce.matches?'gone':'cartwheel')
+ },350)
 }
-song.addEventListener('ended',()=>{if(phase==='rap')start(reduce.matches?'seated':'leave')})
+for(const track of walker.querySelectorAll('audio')){
+ track.addEventListener('ended',()=>{if(phase==='rap'&&track===song)start(reduce.matches?'seated':'leave')})
+}
+window.addEventListener('pagehide',()=>{
+ clearTimeout(tapTimer)
+ taps=0
+ if(phase==='rap')start('seated')
+})
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&phase==='rap'&&!dialog.open)start('seated')
 })
@@ -427,10 +519,11 @@ chair.onclick=()=>{
 reduce.addEventListener('change',()=>phase==='rap'?tick():restart())
 document.addEventListener('visibilitychange',tick)
 new MutationObserver(tick).observe(dialog,{attributes:true,attributeFilter:['open']})
+new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;tick()}).observe(stage)
 function paint(){draw();measure();pose()}
 new ResizeObserver(paint).observe(stage)
-new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode','data-show']})
 document.fonts.ready.then(paint)
 measure()
 restart()

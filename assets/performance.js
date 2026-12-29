@@ -1,8 +1,7 @@
 // Word entrances in seconds on the supplied master. The site copy starts on
 // a short lead-in, without re-encoding the vocal.
 function createPerformance(walker) {
- const cut=27.3883,beat=60/115
- const lines=[
+ const problems=[
    // Phrase end, text (a slash separates two lines), then one onset per word.
    [32.68,'Yeah',32.04],
    [34.80,'Marow on that shit, boy!',32.77,33.13,33.32,33.57,34.12],
@@ -51,7 +50,23 @@ function createPerformance(walker) {
    [165.31,'I know',162.97,163.55]
  ]
  const bubble=walker.querySelector('.lyrics')
- const song=walker.querySelector('audio')
+ const [first,second]=walker.querySelectorAll('audio')
+ const root=document.documentElement
+ const car=createM3(walker.parentElement.querySelector('.drive'))
+ let song=first,lines,cut,beat,tail,prior,mode
+ function select(french){
+   prior=root.dataset.mode||'light'
+   mode=french?'light':'dark'
+   root.dataset.show=french?'jamais':'problems'
+   setMode(mode,false)
+   song=french?second:first
+   lines=french?jamaisLines:problems
+   bubble.lang=french?'fr':'en'
+   cut=french?14.64056:27.3883
+   beat=60/(french?95:115)
+   tail=french?157.27:166
+   return song
+ }
  let current,active=-1,words=[]
  function sing(time){
    const line=lines.find(([end,,start])=>time>=start&&time<end)
@@ -91,6 +106,7 @@ function createPerformance(walker) {
  }
  function pose(reduced,seat,center){
    const time=song.currentTime
+   if(song===first)car.drive(time,reduced)
    const vocal=sing(time+cut)
    const stride=time/(4*beat)
    walker.classList.toggle('walk-back',!reduced&&stride<1)
@@ -99,15 +115,83 @@ function createPerformance(walker) {
    const change=Math.floor((time-4*beat)/(beat*5/16))
    if(change<16)return [center,8+change]
    // Change back during the instrumental tail before walking to the chair.
-   if(time+cut>=166)return [center,8+Math.max(0,15-Math.floor((time+cut-166)/.16))]
-   const step=Math.floor((time-.038)*4/beat)%16
+   if(time+cut>=tail){
+     const interval=song===first ? .16 : .085
+     return [center,8+Math.max(0,15-Math.floor((time+cut-tail)/interval))]
+   }
+   const downbeat=song===first ? .038 : .09
+   const step=Math.floor((time-downbeat)*4/beat)%16
    return [center,(vocal?40:24)+step]
  }
  function reset(){
    song.pause()
    song.currentTime=0
+   car.hide()
+   delete root.dataset.show
+   if(root.dataset.mode===mode)setMode(prior,false)
    walker.classList.remove('walk-back')
    sing(0)
  }
- return {song,pose,reset}
+ return {song,select,pose,reset,measure:car.measure}
 }
+const jamaisLines=[
+ [18.68,'Ouais, ouais',17.61,17.83],
+ [20.32,'Ah',19.85],
+ [23.39,'J’ai dit/Jamais dans ma vie',20.85,21.12,21.51,22.07,22.30,22.81],
+ [24.98,'Je peux être un rappeur',23.41,23.61,23.81,24.06,24.31],
+ [27.52,'Mais maintenant je pense/que j’étais un menteur',25.14,25.34,25.83,26.02,26.29,26.41,26.77,27.00],
+ [29.89,'La vie d’un rat/C’est la vie pour moi',27.74,27.91,28.11,28.28,28.71,28.98,29.13,29.35,29.56],
+ [32.64,'Je l’ai donné, bon rap/Comme un, deux, trois',29.93,30.06,30.23,30.55,30.77,31.09,31.43,31.74,32.05],
+ [35.23,'Pas de question/Nous sommes les meilleurs',33.04,33.25,33.45,34.13,34.34,34.54,34.71],
+ [37.68,'Et tout le monde regarde/Ils sont tous veilleurs',35.29,35.45,35.62,35.74,36.04,36.68,36.83,37.04,37.25],
+ [39.99,'Nous avons la chance/Excusez-moi',37.95,38.18,38.43,38.60,39.13],
+ [42.44,'Chouette depuis enfance/Danse juste comme ça',40.03,40.39,40.75,41.29,41.56,41.83,42.12],
+ [45.36,'Le virus est là',44.17,44.33,44.82,45.02],
+ [47.14,'Je sais pas ce qu’il fera',45.40,45.55,45.72,45.92,46.14,46.49],
+ [48.75,'Mais je sais/une seule chose',47.17,47.34,47.51,47.68,47.88,48.19],
+ [51.61,'La musique est belle/Jolie comme les roses',49.05,49.26,49.74,49.95,50.39,50.77,50.97,51.17],
+ [52.82,'Je choisis laquelle',51.64,51.78,52.18],
+ [55.22,'Attention/Fais attention à moi',53.03,53.99,54.21,54.69,54.87],
+ [57.94,'Dans quelques années/Tout le monde regardera',55.40,55.60,55.94,56.42,56.60,56.78,57.11],
+ [60.24,'Très simple/Juste comme mes paroles',58.06,58.44,59.15,59.40,59.63,59.81],
+ [60.97,'But these days',60.27,60.40,60.61],
+ [63.16,'Simple lyrics are/gettin’ them bankrolls',60.99,61.33,61.63,61.79,62.09,62.33],
+ [65.92,'Un étudiant/dans une grande place',63.73,63.95,64.67,64.86,65.04,65.36],
+ [68.43,'Avec un esprit/vraiment audace',66.34,66.61,66.82,67.33,67.79],
+ [70.90,'Jamais dans ma vie/C’est le dicton',68.84,69.13,69.32,69.47,69.75,69.96,70.13],
+ [73.37,'Mais maintenant, c’est/le temps pour Ronny Ron',71.00,71.26,71.76,71.95,72.10,72.36,72.57,72.95],
+ [75.39,'Oui, je peux être/un rappeur',73.39,73.70,73.92,74.12,74.45,74.72],
+ [77.91,'Et maintenant je n’étais/pas un menteur',75.49,75.71,76.15,76.31,76.59,76.91,77.22],
+ [80.18,'La vie d’un rat/C’est la vie pour moi',78.10,78.22,78.42,78.73,79.03,79.22,79.35,79.56,79.76],
+ [82.94,'Je leur donne le bon rap/Comme un, deux, trois',80.53,80.69,80.83,81.07,81.23,81.45,81.65,82.08,82.29,82.55],
+ [85.58,'Pas de question/Nous sommes les meilleurs',83.29,83.56,83.74,84.20,84.45,84.71,84.96],
+ [87.89,'Et tout le monde regarde/Ils sont tous veilleurs',85.65,85.81,85.99,86.12,86.39,86.94,87.11,87.36,87.51],
+ [90.24,'Nous avons la chance/Excusez-moi',88.24,88.51,88.78,88.94,89.44],
+ [93.13,'Chouette depuis enfance/Danse juste comme ça',90.56,90.87,91.19,91.73,92.02,92.28,92.62],
+ [95.72,'Jacky Jack et Ronny Ron/Le duo parfait',93.56,93.85,94.06,94.17,94.39,94.56,94.76,95.14],
+ [98.28,'Écoute-moi/Je veux parler',95.98,96.96,97.23,97.54],
+ [100.89,'Jamais dans ma vie/Je peux rester calme',98.50,98.89,99.10,99.27,99.50,99.69,99.98,100.32],
+ [103.28,'Now can somebody in here/get me some lip balm?',101.03,101.22,101.36,101.74,101.91,102.17,102.37,102.53,102.71,102.94],
+ [105.63,'Très chic, juste comme/mes vêtements',103.64,103.81,104.04,104.33,104.65,104.91],
+ [108.17,'Quand je rappe, les/personnes disent lentement',105.88,106.14,106.30,106.56,106.71,107.13,107.41],
+ [110.88,'Mon succès, inévitable',108.51,108.85,109.61],
+ [113.44,'Et mes rimes/Très formidables',110.91,111.11,111.32,111.91,112.20],
+ [115.73,'Encore et encore',114.13,114.61,114.89],
+ [117.95,'C’est la vie',116.70,117.02,117.27],
+ [120.64,'Moi, comme pur or',119.07,119.52,119.86,120.16],
+ [123.12,'J’ai besoin d’un prix',121.59,121.87,122.19,122.55],
+ // Both voices sing the final refrain.
+ [126.08,'Oui, je peux être/un rappeur',123.87,124.28,124.51,124.73,125.02,125.27],
+ [128.51,'Et maintenant je n’étais/pas un menteur',126.15,126.36,126.78,126.97,127.25,127.54,127.98],
+ [130.92,'La vie d’un rat/C’est la vie pour moi',128.75,128.95,129.17,129.40,129.77,129.99,130.16,130.37,130.58],
+ [133.73,'Je l’ai donné, bon rap/Comme un, deux, trois',131.00,131.14,131.32,131.62,131.85,132.17,132.49,132.78,133.10],
+ [136.21,'Pas de question/Nous sommes les meilleurs',134.09,134.30,134.50,135.18,135.39,135.59,135.76],
+ [138.76,'Et tout le monde regarde/Ils sont tous veilleurs',136.35,136.51,136.67,136.80,137.09,137.73,137.88,138.09,138.30],
+ [141.01,'Nous avons la chance/Excusez-moi',139.00,139.23,139.49,139.66,140.18],
+ [143.82,'Chouette depuis enfance/Danse juste comme ça',141.08,141.44,141.80,142.34,142.61,142.89,143.17],
+ [146.95,'Ouais, ouais',145.68,145.98],
+ [148.45,'Ronny Ron et Jacky Jack',147.03,147.28,147.48,147.62,147.99],
+ [152.64,'Jusqu’à mort !',149.13,149.93],
+ [155.82,'Au revoir',154.87,155.12],
+ [157.27,'À plus !',156.11,156.40]
+]

@@ -80,6 +80,13 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 @keyframes shine{0%,68%,100%{transform:scale(1)}82%{transform:scale(.45)}91%{transform:scale(1.2)}}
 
 .street{--cell:clamp(124px,10.8vw,168px);height:clamp(130px,9.6vw,158px);position:relative}
+.drive{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100vw;height:100%;pointer-events:none;overflow:hidden}
+.drive canvas{position:absolute;left:0;bottom:0;image-rendering:pixelated}
+[data-show=jamais] .walker{--performance:var(--paris)}
+:root[data-show=jamais][data-mode=light]{
+ --paper:#e4c5df;--face:#281638;--ink:#291835;--edge:#422439;--accent:#a02d39;--panel:#fff1d9;--stone:#813858
+}
+[data-show=jamais] .photographer{filter:drop-shadow(2px 0 0 #ffda8c) drop-shadow(-2px 0 0 #ffda8c)}
 .walker,.chair{position:absolute;left:50%;bottom:0;width:var(--cell);transform:translateX(-50%)}
 .photographer,.chair{display:block;aspect-ratio:1;background-image:var(--hayes,url(assets/hayes.png));background-size:100% 3100%;background-position:0 calc(var(--frame,11)*100% / 30);background-repeat:no-repeat;image-rendering:pixelated}
 .photographer{width:100%;user-select:none;-webkit-user-select:none;filter:drop-shadow(2px 0 0 #fff9) drop-shadow(-2px 0 0 #fff9)}
@@ -454,3 +461,36 @@ dialog::backdrop{background:var(--night)}
 
 [data-mode=dark] :is(.sun,.mark:hover,.speech strong,.social a:hover){color:#ff9c42}
 [data-mode=dark] .glint:nth-child(2n){background:#ff9c42}
+
+/* The opening uses only thumbnails and muted, short video clips. */
+#tiles{display:none}
+.opening #tiles{
+  display:grid;position:fixed;inset:0;z-index:50;background:#100f0d;
+  gap:3px;overflow:hidden;cursor:pointer;user-select:none;touch-action:manipulation
+}
+#tiles>div{position:relative;min-width:0;min-height:0;overflow:hidden;visibility:hidden;transform-origin:50% 0}
+#tiles :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#tiles video:not(.playing){opacity:0}
+.opening #tiles.rolling{animation:uncover 2.84s steps(1,end) both}
+#tiles.rolling>div{
+  visibility:visible;
+  animation:tile-in .36s linear var(--in) backwards,
+            tile-out .30s cubic-bezier(.6,0,.34,1) var(--out) forwards
+}
+@keyframes tile-in{
+  0%{opacity:0;transform:perspective(850px) translateY(-19vh) rotateX(45deg) rotate(var(--tilt)) scale(1.085);box-shadow:0 32px 35px #000b}
+  20%{opacity:1;animation-timing-function:cubic-bezier(.34,0,.7,.49)}
+  64%{transform:perspective(850px) translateY(2px) rotateX(0deg) rotate(0deg) scale(1);box-shadow:0 2px 1px #000a;animation-timing-function:ease-out}
+  80%{transform:perspective(850px) translateY(-4px) rotateX(3deg);box-shadow:0 6px 6px #0008;animation-timing-function:ease-in}
+  100%{transform:none;box-shadow:none}
+}
+@keyframes tile-out{
+  from{clip-path:inset(0)}
+  to{clip-path:inset(0 0 100% 0)}
+}
+@keyframes uncover{
+  0%{background:#100f0d}
+  71%,100%{background:transparent}
+}
+@media(max-width:760px){.opening #tiles{gap:2px}}
+@media(prefers-reduced-motion:reduce){.opening #tiles{display:none}}
