@@ -173,6 +173,55 @@ function draw(){
    block(i,floorY-peak,7,peak,10)
    leaves(i,floorY-peak,6,8,9,10)
  }
+ // 2483 Hearst, just below the tower. Leave the storefront partly behind
+ // the treeline, with the whole sign clear of the chair on small screens.
+ function newsroom(x,y){
+   const tile=night?['#2b4c59','#8e5142','#bd6b47']:['#87624d','#ac7759','#c89874']
+   const paint=(dx,dy,a,b,k)=>block(x+dx,y+dy,a,b,k)
+   const clay=(dx,dy,a,k)=>{
+     scene.fillStyle=tile[k]
+     scene.fillRect(x+dx,y+dy,a,1)
+   }
+   // Brick parapets, paired awnings, and three arches below the gable.
+   paint(7,1,13,5,18);paint(8,2,10,2,19)
+   paint(24,0,15,6,18);paint(25,0,12,4,17)
+   paint(0,5,46,20,18);paint(1,5,43,20,17)
+   for(const [u,v,width] of [[0,2,4],[5,3,13],[25,4,18],[43,2,3]]){
+     paint(u,v,width,4,18);paint(u+1,v,width-2,5,17)
+     clay(u,v,width,0)
+     for(let j=u;j<u+width;j+=2)clay(j,v-1,1,2)
+   }
+   for(let i=0;i<5;i++){
+     const step=3-floor(i/2)
+     paint(17+i,step,10-i*2,5,17)
+     clay(17+i,step,10-i*2,1)
+   }
+   for(const i of [19,21,23])paint(i,4,1,3,19)
+   for(const [a,b] of [[2,20],[23,44]]){
+     paint(a,9,b-a,14,13)
+     for(let i=a+1;i<b-1;i+=3){
+       paint(i,11,2,7,night?9:10)
+       if(night&&i%2===0)paint(i,11,2,3,25)
+     }
+     clay(a,7,b-a,0);clay(a-1,8,b-a+2,1);clay(a-1,9,b-a+2,2)
+     for(let i=a+2;i<b;i+=4)clay(i,8,1,0)
+   }
+   paint(23,11,4,10,13);paint(24,12,2,6,10)
+   paint(38,15,3,5,18);paint(38,15,3,1,16)
+   // White DC pen-nib monogram behind the left window.
+   scene.fillStyle=night?'#317fb3':'#478fc0'
+   scene.fillRect(x+4,y+10,14,8)
+   const mark=['#####...####','.#####.##..#','.###.###....','.##..###....','.#..##.##..#','#..##...####']
+   scene.fillStyle='#f5fbff'
+   mark.forEach((row,j)=>[...row].forEach((val,i)=>{
+     if(val==='#')scene.fillRect(x+5+i,y+11+j,1,1)
+   }))
+   leaves(x-2,y+21,6,8,9,10)
+   leaves(x+12,y+24,5,8,9,10)
+   leaves(x+34,y+23,5,8,9,10)
+   leaves(x+45,y+19,7,8,9,10)
+ }
+ newsroom(min(towerX-65,w-(mobile?100:116)),floorY-(mobile?44:40))
  for(let i=0;i<10;i++)pine(round(i%2?w-random()*w*.14:random()*w*.06),floorY,round(18+random()*15))
  pine(w-4,floorY,48);pine(w-15,floorY,36);pine(1,floorY,38)
  for(let i=0;i<w;i+=5){
@@ -181,87 +230,6 @@ function draw(){
    block(i,floorY-ht,5,ht,21)
    leaves(i,floorY-ht,5,23,22,21)
  }
- // 2483 Hearst Avenue. Pale brick parapets, clay tiles, divided storefronts
- // and the three recessed arches over the split between the canvas awnings.
- function newsroom(scene,x,y){
-   const paint=night?
-    ['#052230','#13506c','#08606c','#1a8b94','#57c7c4','#632e21','#9f4522','#df742d','#061828','#053347','#ffd28c','#033953']:
-    ['#584e40','#90836b','#c2b497','#e4d7b7','#faf1d5','#794233','#a65d41','#cf835b','#202b30','#354746','#ebd79a','#536464']
-   const rect=(dx,dy,a,b,k)=>{
-     scene.fillStyle=paint[k]
-     scene.fillRect(x+dx,y+dy,a,b)
-   }
-   // The raised rear wall and the two tiled side roofs.
-   rect(14,1,20,8,2);rect(16,1,18,6,3)
-   rect(41,0,27,9,2);rect(42,0,24,8,3)
-   rect(45,0,18,1,4)
-   rect(17,4,13,3,9);rect(23,4,1,3,3)
-   rect(0,8,82,30,1);rect(1,8,79,28,3)
-   for(const [start,end] of [[0,6],[10,35],[46,77],[77,82]]){
-     const top=start===0||start===77?3:start===10?5:7
-     rect(start,top,end-start,8,2)
-     rect(start+1,top,end-start-2,8,3)
-     rect(start,top,end-start,1,5)
-     for(let j=start;j<end;j+=2)rect(j,top-1,1,1,7)
-   }
-   for(let j=0;j<8;j++){
-     const dy=5-floor(j/2)
-     rect(30+j,dy,15-2*j,10,3)
-     rect(30+j,dy,15-2*j,1,6)
-   }
-   for(const u of [32,36,40]){
-     rect(u,7,3,5,2);rect(u+1,6,1,6,1);rect(u,7,1,5,1)
-   }
-   for(const [a,b] of [[4,35],[39,77]]){
-     rect(a,15,b-a,22,8)
-     for(let i=a+1;i<b-3;i+=5){
-       rect(i,18,4,12,9)
-       rect(i,19,1,9,11)
-       rect(i,27,4,1,11)
-       if(night&&i%3!==0)rect(i,19,4,3,10)
-     }
-     rect(a,31,b-a,1,1)
-     rect(a,13,b-a,4,5)
-     rect(a-1,14,b-a+2,2,6)
-     rect(a-2,16,b-a+4,1,7)
-     for(let i=a+3;i<b;i+=6)rect(i,13,1,3,7)
-     rect(a-2,17,b-a+4,1,0)
-   }
-   rect(40,19,7,15,0);rect(41,20,5,11,9)
-   rect(44,26,1,2,4);rect(36,20,2,2,0)
-   rect(66,26,4,8,1);rect(66,26,4,1,4);rect(67,28,2,3,3)
-   // A backlit DC sign with a pen nib cut into the D.
-   rect(7,18,26,14,8)
-   scene.fillStyle=night?'#328dd2':'#459ad2'
-   scene.fillRect(x+8,y+18,24,13)
-   const monogram=[
-     '########......######',
-     '.#########..###...##',
-     '.#########.###.....#',
-     '.#######.####.......',
-     '.#####..#####.......',
-     '.####...#####.......',
-     '.###....#####.......',
-     '.##....###.###.....#',
-     '.#....###...###...##',
-     '##...###......#####.'
-   ]
-   scene.fillStyle='#fff'
-   monogram.forEach((row,j)=>[...row].forEach((val,i)=>{
-     if(val==='#')scene.fillRect(x+10+i,y+20+j,1,1)
-   }))
-   scene.fillRect(x+15,y+26,1,1)
- }
- // Keep the sign between the central pose and the lounge chair on narrow screens.
- if(mobile){
-   const office=document.createElement('canvas')
-   office.width=82
-   office.height=38
-   newsroom(office.getContext('2d'),0,0)
-   const scale=min(1,w/190),height=round(38*scale)
-   scene.imageSmoothingEnabled=false
-   scene.drawImage(office,max(round(w/2)+11,towerX-79),floorY-2-height,round(82*scale),height)
- }else newsroom(scene,towerX-96,floorY-38)
  // Low hedge and a tiled retaining wall. Its top coincides with the sprite's feet.
  for(let i=0;i<w;i++){
    const n=floor(random()*4)
@@ -407,3 +375,4 @@ measure()
 restart()
 paint()
 })()
+
