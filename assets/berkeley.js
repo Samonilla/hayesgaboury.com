@@ -288,27 +288,21 @@ function pose(){
  walker.style.left=round(x)+'px'
  person.style.setProperty('--frame',frame)
 }
-// A short, two-part shutter click. Never queue a delayed click on a locked browser.
-let audio
-function unlock(){
- if(!window.AudioContext)return
+// Prepare the shutter before the flash. Do not play late if audio is blocked.
+let audio,clip
+if(window.AudioContext && location.protocol!=='file:'){
  try{
-   audio??=new AudioContext()
-   if(audio.state==='suspended')audio.resume().catch(()=>{})
+   audio=new AudioContext()
+   fetch('assets/shutter.wav').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b))
+    .then(buffer=>{clip=buffer}).catch(()=>{})
  }catch{}
 }
+function unlock(){
+ if(audio?.state==='suspended')audio.resume().catch(()=>{})
+}
 function clickShutter(){
- unlock()
- if(audio?.state!=='running')return
- const rate=audio.sampleRate,clip=audio.createBuffer(1,round(rate*.18),rate)
- const samples=clip.getChannelData(0)
- let prev=0
- for(let i=0;i<samples.length;i++){
-   const t=i/rate,s=t-.079,noise=Math.random()*2-1
-   const strike=(time,pitch)=>Math.exp(-time*63)*(.31*(noise-prev*.68)+.16*sin(time*pitch))
-   samples[i]=strike(t,13720)+(s>0?.77*strike(s,7990):0)
-   prev=noise
- }
+ if(!audio||!clip){new Audio('assets/shutter.wav').play().catch(()=>{});return}
+ if(audio.state!=='running')return
  const sound=audio.createBufferSource()
  sound.buffer=clip
  sound.connect(audio.destination)

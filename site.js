@@ -129,9 +129,13 @@ const buttons=many('[data-filter]')
 function filter(kind){
   stopPreview()
   const grid=one('.selected')
-  if(grid)grid.dataset.selection=kind
+  if(grid){
+    grid.dataset.selection=kind
+    grid.hidden=kind==='print'
+    one('.featured-print').hidden=kind!=='all'&&kind!=='print'
+  }
   buttons.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===kind)))
-  many('main [data-gallery] .entry').forEach(el=>{
+  many('main [data-gallery] .entry:not(.paper)').forEach(el=>{
     const match=el.classList.contains('movie')?'video':'photography'
     el.hidden=kind!=='all' && el.dataset.kind!==kind && match!==kind
   })
