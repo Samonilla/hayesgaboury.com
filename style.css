@@ -1,6 +1,6 @@
 @font-face{font-family:Jersey;src:url(fonts/jersey-10.woff2) format("woff2");font-display:swap}
 :root{
-  --ink:#1E1702;--stone:#8C886B;--paper:#E5E3E4;--accent:#047C58;--edge:#342005;
+  --ink:#1E1702;--stone:#8C886B;--paper:#f8f7f2;--accent:#047C58;--edge:#342005;
   --night:#171415;--ivory:#FFFEF4;--panel:#FAF9F4;--focus:var(--accent);--rule:var(--ink);
   --shade:#004d37;--jacket:var(--accent);--trim:#4dc196;--shine:#91b8a0;--drop:#8c886b;
   --face:var(--ink);--button:var(--accent);--pale:#c9cec5;
@@ -27,10 +27,10 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 img,svg{display:block;max-width:100%}
 .icon{width:1.15em;height:1.15em;flex:none}
 .wrap{width:var(--wide);margin:auto}
-.skip,.visually-hidden{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+.skip,.visually-hidden,[data-mode=dark] .masthead{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 .skip:focus{position:fixed;z-index:40;background:var(--ink);color:var(--paper);top:8px;left:8px;padding:12px;clip-path:none;width:auto;height:auto}
 header,.tools,nav,.cv,.about-link,.pager,.section-head,.filters,.foot,.contact-top,.mail,.social a,.bio-links,.bio-links>a,.more,.more a,.foot a,.mark{display:flex;align-items:center}
-header,.filters,.more,.bio-links,.about-link,.social,.foot,.profile,.pager,.pdf,.movie-label,.runtime,.speech{font:400 clamp(21px,1.68vw,26px)/1.1 var(--pixel)}
+header,.filters,.more,.bio-links,.about-link,.social,.foot,.profile,.pager,.pdf,.runtime,.speech{font:400 clamp(21px,1.68vw,26px)/1.1 var(--pixel)}
 header{position:relative;justify-content:space-between;height:clamp(76px,5.9vw,94px);z-index:5}
 header:after{content:'';position:absolute;bottom:0;left:50%;width:100vw;transform:translateX(-50%);height:3px;background:var(--rule)}
 .mark{font-size:clamp(26px,2.4vw,38px);gap:.36em;white-space:nowrap}
@@ -124,7 +124,6 @@ html:not(.js) :is(.filters,.pager){display:none}
 .selected .entry[data-kind=portraits] img{object-position:50% 26%}
 .selected .movie[data-kind=football] :is(img,video){object-position:50% 26%}
 .selected .movie[data-kind=news] :is(img,video){object-position:50% 33%}
-.selected .movie-label{display:none}
 /* The mixed selection is laid out like a contact sheet, with full-height covers. */
 .selected[data-selection=all]{
   gap:clamp(16px,1.38vw,23px);
@@ -172,15 +171,15 @@ html:not(.js) :is(.filters,.pager){display:none}
 .more{justify-content:center;gap:20px;margin:42px auto 0}
 .more a{padding:14px 24px;gap:12px;justify-content:center}
 .page-head{display:flex;align-items:baseline;margin:clamp(32px,4.5vw,80px) 0 34px;padding-bottom:32px;border-bottom:2px solid var(--rule)}
-.gallery{columns:3;column-gap:1.6vw}
-.gallery a{break-inside:avoid;margin-bottom:1.6vw}
-.movies{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:36px}
+.gallery{display:flex;flex-wrap:wrap;--gutter:clamp(16px,1.6vw,28px);gap:var(--gutter)}
+/* Leave a fraction of a pixel for rounding, then distribute it across the row. */
+.gallery .photo{min-width:0;flex:1 0 calc((100% - var(--gaps,0) * var(--gutter)) * var(--share,1) - .25px)}
+.movies{grid-template-columns:repeat(4,minmax(0,1fr))}
 .movies .crop{aspect-ratio:9/16}
 .movies .featured-reel{grid-column:span 3}
 .movies :is(.featured-reel,[data-kind=biking]) .crop{aspect-ratio:16/9}
 .movies .entry:is([data-kind=travel],[data-kind=biking]){grid-column:span 2}
 .movies .entry[data-kind=travel] .crop{aspect-ratio:16/10}
-.movie-label{display:block;font-size:clamp(24px,2.05vw,32px);line-height:1.1;margin-top:.6em}
 .story{display:grid;grid-template-columns:48% 44%;justify-content:space-between;align-items:center;padding:clamp(50px,6vw,90px) 0 0;row-gap:68px}
 .bio p{font-size:clamp(17px,1.38vw,21px);line-height:1.53;max-width:47ch;margin:1em 0}
 .bio h1{margin-bottom:.32em}
@@ -255,7 +254,6 @@ dialog::backdrop{background:var(--night)}
 @media(max-width:1000px){
  .page-head{display:block}
  .page-head .filters{margin-top:16px}
- .gallery{columns:2}
  .movies .entry:is([data-kind=football],[data-kind=news]){grid-column:span 2}
  .movies .entry:is([data-kind=travel],[data-kind=biking]){grid-column:1/-1}
  .print .page-head p{margin-top:1em}
@@ -316,7 +314,6 @@ dialog::backdrop{background:var(--night)}
  .play{width:40px;height:40px}
  .sound{top:6px;right:6px}
  .runtime{bottom:6px;right:6px}
- .movies{row-gap:26px}
  .page-head{margin:30px 0 24px;padding-bottom:18px}
  .page-head h1,.bio h1{font-size:min(15vw,77px)}
  .story{display:flex;flex-direction:column;gap:38px;padding-top:34px}
@@ -343,9 +340,7 @@ dialog::backdrop{background:var(--night)}
  .issue img{width:100%;height:auto}
  .paper h3{font-size:25px}
  .caption .pdf{display:flex;margin:.5em auto 0;width:fit-content}
- .gallery{columns:1}
- .gallery a{margin-bottom:22px}
- .movie-label{font-size:22px}
+ .gallery .photo{flex-basis:100%}
 }
 @media(max-width:369px){
  .mark{font-size:22px}
@@ -355,6 +350,79 @@ dialog::backdrop{background:var(--night)}
 
  .speech{font-size:16px}
  .social{gap:4px 11px}
+}
+/* Daylight typography and rules. The scene, speech and icons stay pixel art. */
+:root:not([data-mode=dark]){--hairline:#1e170244;--muted:#5c5b51}
+:root:not([data-mode=dark]) :is(header,.filters,.filters button,.about-link,.social,.foot,.more,.pager,.pdf,.profile,.bio-links){
+ font:400 clamp(16px,1.22vw,19px)/1.3 var(--serif)
+}
+:root:not([data-mode=dark]) header:after{width:100%;height:1px}
+:root:not([data-mode=dark]) .mark{font-size:clamp(20px,1.72vw,28px);letter-spacing:-.045em;gap:.45em}
+:root:not([data-mode=dark]) :is(nav a,.social a,.foot a,.mail,.pdf,.cal){text-decoration-thickness:1px;text-underline-offset:.3em}
+:root:not([data-mode=dark]) :is(.cv,.about-link,.more a,.bio-links a,.profile){
+ background:none;box-shadow:none;transform:none;color:var(--ink);border:0;padding:0;min-height:42px
+}
+:root:not([data-mode=dark]) :is(.cv,.more a,.bio-links a,.profile,.about-link span:last-child){
+ text-decoration:underline 1px var(--stone);text-underline-offset:.29em
+}
+:root:not([data-mode=dark]) :is(.cv,.more a,.bio-links a,.profile,.about-link):hover{color:var(--accent)}
+:root:not([data-mode=dark]) :is(h1,h2,.paper h3){
+ font-family:var(--serif);font-weight:400;letter-spacing:-.055em;line-height:1.04
+}
+:root:not([data-mode=dark]) h1{font-size:clamp(52px,5.35vw,89px)}
+:root:not([data-mode=dark]) h2{font-size:clamp(35px,3.2vw,51px)}
+:root:not([data-mode=dark]) .intro h1{width:100%;filter:none;font-size:clamp(84px,8.65vw,138px);line-height:.96;letter-spacing:-.062em}
+:root:not([data-mode=dark]) .masthead{display:block;max-width:4em}
+:root:not([data-mode=dark]) .lettering{display:none}
+:root:not([data-mode=dark]) .intro p{margin:1.36em 0 .83em;font-size:clamp(16px,1.42vw,22px);line-height:1.45}
+:root:not([data-mode=dark]) .portrait{border-radius:50%;outline:1px solid var(--hairline);width:36px;height:36px}
+@media(min-width:761px){
+ :root:not([data-mode=dark]) .street{height:clamp(144px,10.55vw,178px)}
+}
+:root:not([data-mode=dark]) .instrument{width:88%}
+:root:not([data-mode=dark]) .glint{display:none}
+:root:not([data-mode=dark]) .page-head{border-bottom:1px solid var(--hairline);align-items:center;padding-bottom:24px}
+:root:not([data-mode=dark]) .filters{gap:clamp(16px,2.1vw,34px)}
+:root:not([data-mode=dark]) .filters button{
+ color:var(--muted);box-shadow:none;border:0;background:none;padding:11px 0;text-decoration:none
+}
+:root:not([data-mode=dark]) .filters button:is(:hover,[aria-pressed=true]){
+ color:var(--ink);text-decoration:underline 1px var(--accent);text-underline-offset:.45em
+}
+:root:not([data-mode=dark]) .filters button[aria-pressed=true]{text-decoration-thickness:2px}
+:root:not([data-mode=dark]) :is(.crop,.issue img){outline:none;box-shadow:none}
+:root:not([data-mode=dark]) .selected[data-selection=all]{gap:clamp(12px,1vw,18px)}
+:root:not([data-mode=dark]) .gallery{--gutter:clamp(12px,1.2vw,22px)}
+:root:not([data-mode=dark]) :is(.sound,.play){border-radius:50%;border:1px solid #fff9;background:#12120f99;color:#fff}
+:root:not([data-mode=dark]) :is(.movie:hover .play,.sound:hover){background:#12120fdb}
+:root:not([data-mode=dark]) .runtime{font:400 14px/1.35 var(--serif);padding:2px 6px;background:#12120fc9}
+:root:not([data-mode=dark]) :is(.pager button,.count){font-size:17px}
+:root:not([data-mode=dark]) .paper h3{font-size:clamp(22px,1.8vw,30px);letter-spacing:-.03em}
+:root:not([data-mode=dark]) :is(footer,.thoughts,.editions+.editions,.foot){border-top:1px solid var(--hairline)}
+:root:not([data-mode=dark]) .more{gap:12px 3vw}
+@media(max-width:1000px){
+ :root:not([data-mode=dark]) nav{font-size:15px;gap:14px}
+ :root:not([data-mode=dark]) .intro h1{font-size:9.4vw}
+ :root:not([data-mode=dark]) .intro p{font-size:clamp(15px,1.79vw,17px)}
+ :root:not([data-mode=dark]) .social{font-size:15px}
+}
+@media(max-width:760px){
+ :root:not([data-mode=dark]) .intro h1{font-size:10.8vw}
+ :root:not([data-mode=dark]) .intro p{font-size:clamp(15px,4.1vw,19px)}
+ :root:not([data-mode=dark]) .instrument{width:104%}
+ :root:not([data-mode=dark]) .page-head{margin:28px 0 20px;padding-bottom:16px}
+ :root:not([data-mode=dark]) h1{font-size:min(12vw,64px)}
+ :root:not([data-mode=dark]) .section-head{padding-bottom:14px}
+ :root:not([data-mode=dark]) .section-head .filters{justify-content:space-between}
+ :root:not([data-mode=dark]) .filters{gap:3px 16px}
+ :root:not([data-mode=dark]) .filters button{text-align:left;font-size:15px}
+ :root:not([data-mode=dark]) .selected[data-selection=all]{grid-auto-rows:calc((var(--wide) - 60px)/6)}
+ :root:not([data-mode=dark]) .more{font-size:15px;justify-content:space-between;gap:2px 12px}
+ :root:not([data-mode=dark]) .contact-top{padding:30px 0;gap:14px}
+}
+@media(max-width:370px){
+ :root:not([data-mode=dark]) .filters{gap:2px 9px}
+ :root:not([data-mode=dark]) .filters button,:root:not([data-mode=dark]) .more{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}

@@ -20,7 +20,7 @@ function draw(){
   '#04566e','#07344a','#02192b','#006a7a','#00405a','#012b3d','#03151a','#010407',
   '#fff7cd','#2099a8','#096577','#023d55','#034994','#032733','#005948','#00aba1','#60f5df','#ff922b'
  ]:[
-  '#e5e3e4','#eeeced','#fcfaf7','#d3d9d3','#c2cec5','#abbeb1','#91ab9b','#819d8d',
+  '#f8f7f2','#f0efe8','#fffefa','#d3d9d3','#c2cec5','#abbeb1','#91ab9b','#819d8d',
   '#98aa95','#809681','#557566','#8C886B','#746b52','#554d38','#342005','#1E1702',
   '#fff6d9','#dfd9b7','#bbb9a1','#87836d','#88b687','#477353','#047C58','#46a87e','#aece8f','#fff3bb'
  ]
@@ -258,7 +258,7 @@ const track=stage.querySelector('.street'),chair=track.querySelector('.chair')
 const dialog=document.querySelector('#viewer')
 let phase,elapsed=0,last=0,timer=0,paused=false,visible=true
 let entry,middle,seat,turns,cell
-const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:1000,leave:2150,sit:185}
+const timing={walk:2650,raise:190,aim:245,snap:155,lower:310,speech:1750,leave:2150,sit:185}
 const sequence=[...Object.keys(timing),'seated']
 function measure(){
  const bounds=track.getBoundingClientRect()

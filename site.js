@@ -125,6 +125,34 @@ function setupPreviews(){
   return stop
 }
 const stopPreview=setupPreviews()
+// A row shares one image height. The HTML dimensions are available before
+// lazy-loaded images arrive, so filtering does not need to wait for them.
+const gallery=one('.gallery')
+const compact=matchMedia('(max-width: 900px)')
+function arrangePhotos(){
+  if(!gallery)return
+  const items=many('.photo:not([hidden])',gallery)
+  const columns=compact.matches?2:3
+  for(let start=0;start<items.length;){
+    const remaining=items.length-start
+    const count=remaining===columns+1?(columns===3?2:3):Math.min(columns,remaining)
+    const row=items.slice(start,start+count)
+    const ratios=row.map(item=>{
+      const image=one('img',item)
+      return +image.getAttribute('width') / +image.getAttribute('height')
+    })
+    const total=ratios.reduce((a,b)=>a+b,0)
+    row.forEach((item,i)=>{
+      item.style.setProperty('--share',ratios[i]/total)
+      item.style.setProperty('--gaps',count-1)
+    })
+    start+=count
+  }
+}
+if(gallery){
+  arrangePhotos()
+  compact.addEventListener('change',arrangePhotos)
+}
 const buttons=many('[data-filter]')
 function filter(kind){
   stopPreview()
@@ -135,6 +163,7 @@ function filter(kind){
     const match=el.dataset.pages?'print':el.classList.contains('movie')?'video':'photography'
     el.hidden=kind!=='all' && el.dataset.kind!==kind && match!==kind
   })
+  arrangePhotos()
   many('.more a').forEach(a=>a.hidden=kind!=='all'&&!a.getAttribute('href').startsWith(kind))
 }
 // Link directly to a collection without downloading any of its videos.
@@ -184,7 +213,7 @@ function view(step){
   active=(active+step+length)%length
   const item=issue||entries[active],title=item.dataset.caption
   const caption=one('.caption',viewer)
-  caption.textContent=document.body.classList.contains('about')?'':title
+  caption.textContent=title||''
   function showError(){
     if((issue||entries[active])!==item||!viewer.open)return
     const fallback=document.createElement('a')
@@ -234,7 +263,7 @@ function view(step){
   } else {
     const picture=new Image()
     picture.onerror=showError
-    picture.alt=title
+    picture.alt=preview.alt
     picture.srcset=preview.srcset+', '+item.href+' '+item.dataset.width+'w'
     picture.sizes='(max-width: 760px) 94vw, 90vw'
     picture.src=item.href
