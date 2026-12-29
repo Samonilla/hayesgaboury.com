@@ -25,7 +25,7 @@
    }
    function text(node){
      const parent=node.parentElement
-     if(parent.closest('[hidden],.street,.visually-hidden,svg,.movie,.timeline'))return
+     if(parent.closest('[hidden],.street,.visually-hidden,svg,.movie'))return
      const style=getComputedStyle(parent)
      if(style.visibility==='hidden'||style.clipPath!=='none')return
      const title=parent.closest('h1,h2,.mail')
@@ -76,7 +76,7 @@
      }
      p.el.append(copy)
    }
-   for(const line of page.querySelectorAll('footer,.foot,.thoughts,.editions')){
+   for(const line of page.querySelectorAll('footer,.foot,.editions')){
      const r=line.getBoundingClientRect(),style=getComputedStyle(line)
      if(r.top<0||r.top>ground||!parseFloat(style.borderTopWidth))continue
      const n=Math.ceil(r.width/112)
