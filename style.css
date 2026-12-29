@@ -53,6 +53,8 @@ nav a,.social a,.foot a{padding:12px 0;min-height:44px}
 [data-mode=dark] .sun{display:block;color:var(--accent)}
 h1,h2{font:400 clamp(66px,7.2vw,122px)/.98 var(--pixel);color:var(--face)}
 h2{font-size:clamp(44px,4.05vw,70px)}
+/* Keep moving sprites and the transforming lens inside the mobile viewport. */
+html:has(.stage){overflow-x:clip}
 .stage{position:relative;isolation:isolate;padding-bottom:var(--ground)}
 .landscape{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:100vw;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
 .hero{display:grid;grid-template-columns:45% 52%;align-items:center;justify-content:space-between;padding-top:clamp(28px,2.8vw,50px)}
@@ -93,7 +95,9 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 .chair{--frame:14;transform:translateX(-50%) scaleX(-1)}
 .chair:disabled{pointer-events:none}
 .walker:is([data-phase=seated],[data-phase=sit]) .photographer{transform:scaleX(-1)}
-.js .walker:not([data-phase]),.js .walker:not([data-phase=speech]) .speech:not(.cheer,.lyrics),.walker:not([data-phase=cartwheel]) .cheer{visibility:hidden}
+.js .walker:not([data-phase]){visibility:hidden}
+/* Offstage bubbles must not widen the phone viewport when Hayes sits at the edge. */
+.js .walker:not([data-phase=speech]) .speech:not(.cheer,.lyrics),.walker:not([data-phase=cartwheel]) .cheer{display:none}
 .walker[data-phase=rap] .photographer{background-image:var(--performance);background-size:100% 5600%;background-position:0 calc(var(--frame)*100% / 55)}
 .walker.walk-back .photographer{transform:scaleX(-1)}
 .speech.lyrics{pointer-events:none;text-align:center}
@@ -229,7 +233,7 @@ footer{border-top:2px solid var(--rule);margin-top:clamp(72px,8vw,144px)}
 #wiki{display:none;min-width:44px;min-height:40px;font-size:.92em;text-align:left;text-decoration:underline 1px var(--stone);text-underline-offset:.25em}
 .js #wiki{display:block}
 #wiki:hover{color:var(--accent);text-decoration-color:currentColor}
-body:has(dialog[open]){overflow:hidden}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--night);color:var(--ivory);--accent:#89f6df;--focus:var(--accent)}
 dialog::backdrop{background:var(--night)}
 .viewer-inner{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 5vw 3vh;gap:16px}
