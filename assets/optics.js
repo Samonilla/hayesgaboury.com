@@ -198,7 +198,7 @@ function tick(now){
  raf=requestAnimationFrame(tick)
 }
 function sync(){
- const run=visible&&!document.hidden&&!viewer.open&&!paused
+ const run=visible&&!document.hidden&&!viewer.open&&!paused&&!document.documentElement.classList.contains('opening')
  if(run&&!raf){
    last=performance.now()
    raf=requestAnimationFrame(tick)
@@ -219,6 +219,7 @@ reduced.addEventListener('change',()=>{
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(view)
 new MutationObserver(sync).observe(viewer,{attributes:true,attributeFilter:['open']})
 new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})
+new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
 document.addEventListener('visibilitychange',sync)
 paint()
 sync()

@@ -1,91 +1,77 @@
-// A single contact sheet on arrival. Each letter occupies one rectangle.
-// Fetch only the visible selection and use real, silent excerpts for motion.
+// Two downloads for the entire opening. The contact sheet is already loading
+// from the head, so clip playback never holds up the first wave.
 ;(()=>{
  const root=document.documentElement,wall=document.getElementById('tiles')
- if(!root.classList.contains('opening')){wall.remove();return}
- const media={
-   a:'carl', b:'nov-21', c:49, d:68, e:40,
-   f:'big-game', g:1, h:67, i:'sep-03', j:29, k:64,
-   l:66, m:'france', n:52, o:'stacks', p:22, q:15, r:51
- }
- const ratio=innerWidth/innerHeight
- const map=ratio<.68?['aab','fob','fhh','dhh','imm','inn','eek']:
-   ratio<1.24?['aabccd','fgbhhi','fllhhi','koppmm','nnjqrr']:
-   ['aabccdee','fgbhhijk','fllhhimm','nnoppqrr']
- const names=[...new Set(map.join(''))]
- const lead=new Set(map[0]).size
- const clips=[]
- const events=new AbortController()
+ if(!openingSheet||!root.classList.contains('opening')){wall.remove();return}
+ const video=document.createElement('video'),events=new AbortController()
  const listen=(event,handler)=>window.addEventListener(event,handler,{signal:events.signal,passive:true})
- const started=performance.now()
  const finish=()=>{
+   if(!wall.isConnected)return
+   clearTimeout(deadline)
    events.abort()
    root.classList.remove('opening')
    wall.remove()
-   for(const clip of clips){
-     clip.pause()
-     clip.removeAttribute('src')
-     clip.load()
-   }
+   video.pause()
+   video.removeAttribute('src')
+   video.load()
+   openingSheet=null
  }
+ const deadline=setTimeout(finish,720)
  for(const event of ['pagehide','wheel','touchmove','keydown'])listen(event,finish)
  wall.onclick=finish
- const rows=map.length,columns=map[0].length
- wall.style.gridTemplateAreas=map.map(row=>'"'+[...row].join(' ')+'"').join(' ')
- // Let the two newspaper front pages keep their mastheads at narrow widths.
- const paper='min('+98/rows+'vh, '+(100/columns+4)+'vw)'
- wall.style.gridTemplateColumns=columns===8?'1fr 1fr '+paper+' 1fr 1fr '+paper+' 1fr 1fr':
-   columns===6?'1fr 1fr '+paper+' 1fr 1fr '+paper:'repeat(3,1fr)'
- wall.style.gridTemplateRows='repeat('+rows+',1fr)'
+ wall.addEventListener('animationend',e=>{if(e.target===wall)finish()})
 
- // The set preserves first appearances in reading order, even for spans.
- // Distinct landings, with a little extra space at each new row.
- const ready=names.map((key,i)=>{
-   const row=map.findIndex(line=>line.includes(key))
-   const order=i/(names.length-1),level=row/(rows-1)
-   const tile=document.createElement('div'),img=new Image()
-   const file='media/tiles/'+media[key]
-   tile.style.gridArea=key
-   tile.style.setProperty('--in',Math.round(order*1360+level*120)+'ms')
-   tile.style.setProperty('--tilt',i%2?'1.6deg':'-1.4deg')
-   tile.style.setProperty('--out',Math.round(2040+level*360+order*120)+'ms')
-   img.alt=''
-   if(i<lead)img.fetchPriority='high'
-   if(['b','h','i','o'].includes(key))img.style.objectPosition='50% 0'
-   img.src=file+'.webp'
-   tile.append(img)
-   if(['a','f','m'].includes(key)){
-     const clip=document.createElement('video')
-     clip.muted=true
-     clip.playsInline=true
-     clip.disablePictureInPicture=true
-     clip.preload='none'
-     clip.src=file+'.mp4'
-     clip.playbackRate=.75
-     clip.onplaying=()=>clip.classList.add('playing')
-     tile.append(clip)
-     clips.push(clip)
+ // Keep the rectangles nearly square. A single background texture is shared
+ // by all tiles; only transforms and opacity change during the animation.
+ const aspect=innerWidth/innerHeight
+ const [columns,rows]=aspect<.56?[5,10]:aspect<.7?[6,10]:aspect<.9?[7,9]:
+   aspect<1.15?[8,8]:aspect<1.46?[9,7]:aspect<2?[10,6]:[12,5]
+ wall.style.setProperty('--cols',columns)
+ wall.style.setProperty('--rows',rows)
+ wall.style.setProperty('--sheet','url("'+openingSheet.src+'")')
+ const motion=[3,11,18,25,37,44],screens=[]
+ let still=6
+ for(let i=0;i<columns*rows;i++){
+   const x=i%columns/(columns-1),y=Math.floor(i/columns)/(rows-1)
+   // The crest drifts laterally as it travels down. Neighbors are only a
+   // few frames apart; successive rows start while the last is still falling.
+   const t=.74*y+.12*(1-Math.cos((x-.19*y)*Math.PI*2))+.08*x
+   const tile=document.createElement('div')
+   const film=motion.indexOf(i),index=film<0?still++:film
+   tile.style.setProperty('--x',3.5-index%8)
+   tile.style.setProperty('--y',3.5-Math.floor(index/8))
+   tile.style.setProperty('--in',Math.round(945*t)+'ms')
+   tile.style.setProperty('--out',Math.round(1480+480*t)+'ms')
+   if(film>=0){
+     const panel=document.createElement('canvas')
+     panel.width=panel.height=192
+     screens.push(panel.getContext('2d'))
+     tile.append(panel)
    }
    wall.append(tile)
-   return img.decode().catch(()=>{})
- })
- // Begin once the first row is ready. Later rows can load during the stagger.
- // If any image misses its landing, give the visitor the site immediately.
- const deadline=new Promise(resolve=>setTimeout(resolve,550))
- Promise.race([Promise.all(ready.slice(0,lead)),deadline]).then(()=>{
-   if(!wall.isConnected)return
-   const stills=[...wall.querySelectorAll('img')].slice(0,lead)
-   if(!root.classList.contains('opening')||performance.now()-started>600||stills.some(img=>!img.naturalWidth)){
-     finish()
-     return
+ }
+ // The six film squares share one decoder. Keep the posters on browsers
+ // that don't support frame callbacks or disallow muted video playback.
+ function update(){
+   if(!wall.isConnected||video.ended)return
+   for(const [i,ctx] of screens.entries()){
+     ctx.drawImage(video,i%3*192,Math.floor(i/3)*192,192,192,0,0,192,192)
    }
-   wall.addEventListener('animationstart',event=>{
-     if(event.animationName==='tile-in'&&!event.target.firstElementChild.naturalWidth)finish()
-   })
+   video.requestVideoFrameCallback(update)
+ }
+ async function start(){
+   try{await openingSheet.decode()}catch{return finish()}
+   if(!wall.isConnected||!root.classList.contains('opening'))return finish()
+   clearTimeout(deadline)
    wall.classList.add('rolling')
-   for(const clip of clips)clip.play().catch(()=>{})
-   wall.addEventListener('animationend',event=>{
-     if(event.target===wall)finish()
-   })
- })
+   if(video.requestVideoFrameCallback){
+     video.muted=true
+     video.playsInline=true
+     video.disablePictureInPicture=true
+     video.src=wall.dataset.reels
+     video.requestVideoFrameCallback(update)
+     video.play().catch(()=>{})
+   }
+ }
+ start()
 })()

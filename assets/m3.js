@@ -1,4 +1,4 @@
-// E30 M3, facing left. Draw once on the same integer pixel grid as the skyline.
+// E30 M3. Draw once on the same integer pixel grid as the skyline.
 // The suspension and the two wheel hubs move independently of the paintwork.
 function createM3(road){
  const canvas=road.querySelector('canvas'),ctx=canvas.getContext('2d')
@@ -123,24 +123,21 @@ function createM3(road){
    ctx.drawImage(body,0,dip)
    wheel(66,angle);wheel(141,angle)
  }
- let width,car,sign,stop,travel
+ let car,stop
  function measure(cell){
-   width=innerWidth
-   // On a phone, use the open side of the stage opposite the empty chair.
-   sign=width<760?-1:1
-   car=round(min(cell*2.16,width*.49-cell*(sign<0?.27:1.43)))
-   stop=round(width*.5+cell*(sign<0?.37:.33)-car*.085)
-   travel=width-stop
+   // Leave a gap for the outstretched hand and the headlight beam.
+   car=round(min(cell*2.16,innerWidth*.49-cell*.27))
+   stop=round(innerWidth*.5-cell*.37+car*.085)
    canvas.style.width=car+'px'
  }
  function drive(time,reduced){
    road.hidden=!reduced&&time<2.45
    if(road.hidden)return
    const progress=reduced?1:min(1,(time-2.45)/2.66)
-   const left=travel*(1-progress)**1.8
-   const x=stop+round(left)
+   const left=stop*(1-progress)**1.8
+   const x=stop-round(left)-car
    const dip=reduced?0:time>5.02&&time<5.17?2:time>5.17&&time<5.28?-1:0
-   canvas.style.transform='translateX('+(sign<0?width-x-car:x)+'px) scaleX('+sign+')'
+   canvas.style.transform='translateX('+x+'px) scaleX(-1)'
    render(left*168/car,dip)
  }
  return {measure,drive,hide:()=>{road.hidden=true}}

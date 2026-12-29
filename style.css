@@ -104,6 +104,11 @@ h2{font-size:clamp(44px,4.05vw,70px)}
 .speech{position:absolute;top:30%;right:88%;transform-origin:right center;white-space:nowrap;isolation:isolate;background:var(--panel);color:var(--ink);font-size:clamp(21px,1.72vw,28px);line-height:1.04;padding:.53em .82em;margin-top:.1em;--stroke:var(--edge);box-shadow:0 -3px var(--stroke),0 3px var(--stroke),3px 0 var(--stroke),-3px 0 var(--stroke),3px 6px #0005,6px 3px #0005}
 .speech:before,.speech:after{content:'';position:absolute;top:40%;left:100%;scale:-1 1;width:18px;height:18px;background:var(--stroke);clip-path:polygon(0 0,100% 0,100% 100%,66% 100%,66% 67%,33% 67%,33% 34%,0 34%)}
 .speech:after{background:var(--panel);transform:translate(6px,3px) scaleY(.68);transform-origin:top}
+@media(min-width:761px){
+ [data-show=problems] .speech.lyrics{left:88%;right:auto;width:max-content}
+ [data-show=problems] .speech.lyrics:before,[data-show=problems] .speech.lyrics:after{right:100%;left:auto;scale:1}
+ [data-show=problems] .speech.lyrics:after{transform:translate(-6px,3px) scaleY(.68)}
+}
 .speech strong{font-weight:400;color:var(--accent)}
 .speech.cheer{top:auto;bottom:105%;right:50%;transform:translateX(50%);transform-origin:center bottom;font-size:clamp(21px,1.9vw,29px);padding:.32em .58em;pointer-events:none}
 .speech.cheer:before,.speech.cheer:after{top:100%;left:42%;scale:1;transform:none;clip-path:polygon(0 0,100% 0,100% 33%,67% 33%,67% 67%,33% 67%,33% 100%,0 100%)}
@@ -462,35 +467,42 @@ dialog::backdrop{background:var(--night)}
 [data-mode=dark] :is(.sun,.mark:hover,.speech strong,.social a:hover){color:#ff9c42}
 [data-mode=dark] .glint:nth-child(2n){background:#ff9c42}
 
-/* The opening uses only thumbnails and muted, short video clips. */
+/* The film wall is isolated from the page layout. No animated filters,
+   clipping paths or shadows on the moving tiles. */
 #tiles{display:none}
 .opening #tiles{
-  display:grid;position:fixed;inset:0;z-index:50;background:#100f0d;
-  gap:3px;overflow:hidden;cursor:pointer;user-select:none;touch-action:manipulation
+  position:fixed;inset:0;z-index:50;background:#100f0d;overflow:hidden;contain:strict;
+  cursor:pointer;user-select:none;touch-action:manipulation;display:grid;
+  grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr);gap:2px;
+  --side:max(100vw / var(--cols),100vh / var(--rows))
 }
-#tiles>div{position:relative;min-width:0;min-height:0;overflow:hidden;visibility:hidden;transform-origin:50% 0}
-#tiles :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#tiles video:not(.playing){opacity:0}
-.opening #tiles.rolling{animation:uncover 2.84s steps(1,end) both}
+@supports(height:100dvh){.opening #tiles{--side:max(100vw / var(--cols),100dvh / var(--rows))}}
+#tiles>div{
+  position:relative;min-width:0;min-height:0;opacity:0;transform-origin:50% 0;
+  background-image:var(--sheet);background-size:calc(var(--side)*8) calc(var(--side)*8);
+  background-position:calc(50% + var(--side)*var(--x)) calc(50% + var(--side)*var(--y))
+}
+#tiles canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.opening #tiles.rolling{animation:uncover 2.2s steps(1,end) both}
 #tiles.rolling>div{
-  visibility:visible;
-  animation:tile-in .36s linear var(--in) backwards,
-            tile-out .30s cubic-bezier(.6,0,.34,1) var(--out) forwards
+  opacity:1;will-change:transform,opacity;
+  animation:tile-in .31s cubic-bezier(.3,.52,.48,1) var(--in) backwards,
+            tile-out .23s cubic-bezier(.52,.04,.84,.56) var(--out) forwards
 }
 @keyframes tile-in{
-  0%{opacity:0;transform:perspective(850px) translateY(-19vh) rotateX(45deg) rotate(var(--tilt)) scale(1.085);box-shadow:0 32px 35px #000b}
-  20%{opacity:1;animation-timing-function:cubic-bezier(.34,0,.7,.49)}
-  64%{transform:perspective(850px) translateY(2px) rotateX(0deg) rotate(0deg) scale(1);box-shadow:0 2px 1px #000a;animation-timing-function:ease-out}
-  80%{transform:perspective(850px) translateY(-4px) rotateX(3deg);box-shadow:0 6px 6px #0008;animation-timing-function:ease-in}
-  100%{transform:none;box-shadow:none}
+  0%{opacity:0;transform:perspective(660px) translate3d(0,-108%,0) rotateX(27deg) scale(.97)}
+  32%{opacity:1}
+  73%{transform:perspective(660px) translate3d(0,2.5%,0) rotateX(0deg)}
+  87%{transform:translate3d(0,-1.5%,0)}
+  100%{transform:none}
 }
 @keyframes tile-out{
-  from{clip-path:inset(0)}
-  to{clip-path:inset(0 0 100% 0)}
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translate3d(0,82%,0) scale(.98)}
 }
 @keyframes uncover{
   0%{background:#100f0d}
-  71%,100%{background:transparent}
+  67%,100%{background:transparent}
 }
-@media(max-width:760px){.opening #tiles{gap:2px}}
+@media(max-width:760px){.opening #tiles{gap:1px}}
 @media(prefers-reduced-motion:reduce){.opening #tiles{display:none}}
